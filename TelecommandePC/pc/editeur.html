@@ -89,7 +89,7 @@ const J=new URLSearchParams(location.search).get('j')||'',$=i=>document.getEleme
 const el=(n,p={},...e)=>{const x=document.createElement(n);for(const[k,v]of Object.entries(p))k in x&&k!=='list'?x[k]=v:x.setAttribute(k,v);x.append(...e);return x};
 const api=async(c,d)=>{const r=await fetch('/api/'+c,{method:d===undefined?'GET':'POST',headers:{'X-Jeton':J},body:d===undefined?undefined:d instanceof Blob?d:JSON.stringify(d)});const j=await r.json();if(!r.ok)throw Error(j.erreur||'Erreur');return j};
 const img=n=>`/api/icone/${encodeURIComponent(n)}?j=${encodeURIComponent(J)}`;
-const TYPES={site:'Ouvrir un site',programme:'Lancer un programme',raccourci:'Envoyer un raccourci clavier',steam:'Ouvrir Steam en Big Picture',bureau:'Revenir au bureau',cinema:'Mode cinéma',alimentation:'Menu éteindre, veille, redémarrer',pointeur:'Curseur façon Wiimote',ordinateur:"Écran de l'ordinateur"};
+const TYPES={site:'Ouvrir un site',programme:'Lancer un programme',raccourci:'Envoyer un raccourci clavier',steam:'Ouvrir Steam en Big Picture',bureau:'Revenir au bureau',ghelper:'Changer de mode G-Helper',cinema:'Mode cinéma',alimentation:'Menu éteindre, veille, redémarrer',pointeur:'Curseur façon Wiimote',ordinateur:"Écran de l'ordinateur"};
 const AIDES={steam:"Lance Steam s'il est fermé.",bureau:'Réduit toutes les fenêtres.',cinema:"Ferme les apps et coupe l'éclairage nocturne.",alimentation:'Ouvre un menu sur le téléphone.',pointeur:"Vise l'écran avec le téléphone, avec clics et défilement.",ordinateur:"Affiche l'écran du PC sur le téléphone, avec souris et clavier."};
 const FONDS=['#1E2128','#F2F0EB','#14384A','#5B1620','#123F2C','#3A2458','#5A3A10','#000000'];
 let E={boutons:[]},sel=null,progs=null,annule=null,minuterie,filtre='';
@@ -129,7 +129,7 @@ const fiche=()=>{const f=$('fiche'),b=choisi();if(!b){f.replaceChildren(el('h2',
  const h=el('h2',{textContent:b.nom});
  const nom=el('input',{type:'text',id:'nom',value:b.nom,maxLength:24});nom.oninput=()=>{b.nom=nom.value;h.textContent=b.nom;grille();garderTout()};
  const typ=el('select',{id:'typ'},...Object.entries(TYPES).map(([v,t])=>el('option',{value:v,textContent:t,selected:v===b.action.type})));
- typ.onchange=()=>{b.action={type:typ.value,valeur:''};fiche();if(!['site','programme','raccourci'].includes(typ.value))garderTout()};
+ typ.onchange=()=>{b.action={type:typ.value,valeur:typ.value==='ghelper'?'turbo':''};fiche();if(!['site','programme','raccourci'].includes(typ.value))garderTout()};
  const d=el('div');detail(b,d);
  const re=el('input',{type:'search',placeholder:'Chercher : Spotify, musique, manette…','aria-label':'Chercher une icône',value:filtre}),bi=el('div',{id:'biblio'});
  const lister=()=>{filtre=re.value;bi.replaceChildren(...BIB.filter(q=>q.n.toLowerCase().includes(filtre.toLowerCase())).map(q=>{const x=el('button',{title:q.n,'aria-label':q.n,innerHTML:svgDe(q)});x.onclick=()=>mettreIcone(b,'data:image/svg+xml,'+encodeURIComponent(svgDe(q)));return x}))};re.oninput=lister;lister();
@@ -157,6 +157,7 @@ const detail=(b,d)=>{const t=b.action.type,val=(p,l)=>{const i=el('input',{type:
   const N={Enter:'entree',Backspace:'retour',Escape:'echap',Tab:'tab',' ':'espace',Delete:'suppr',Insert:'inser',ArrowLeft:'gauche',ArrowUp:'haut',ArrowRight:'droite',ArrowDown:'bas',Home:'debut',End:'fin',PageUp:'pageprec',PageDown:'pagesuiv'};
   cap.onclick=()=>{cap.textContent='Appuie sur les touches…';const k=e=>{e.preventDefault();e.stopPropagation();if(['Control','Alt','Shift','Meta','AltGraph'].includes(e.key))return;const m=[];if(e.ctrlKey)m.push('ctrl');if(e.altKey)m.push('alt');if(e.shiftKey)m.push('maj');if(e.metaKey)m.push('win');const c=/^Key[A-Z]$/.test(e.code)&&/^[a-z]$/i.test(e.key)?e.key.toLowerCase():/^F\d+$/.test(e.key)?e.key.toLowerCase():N[e.key]||e.key.toLowerCase();b.action.valeur=i.value=[...m,c].join('+');fin();garderTout()},fin=()=>{removeEventListener('keydown',k,true);cap.textContent='Enregistrer les touches'};addEventListener('keydown',k,true);cap.onblur=fin};
   d.append(el('div',{className:'ligne'},i,cap),el('p',{className:'aide',textContent:'Touches séparées par « + » : ctrl, maj, alt, win, echap, entree, espace, f1 à f12, gauche, lecture, suivant, muet…'}))}
+ else if(t==='ghelper'){const s=el('select',{'aria-label':'Mode de G-Helper'},...[['silencieux','Silencieux'],['equilibre','Équilibré'],['turbo','Turbo']].map(([v,n])=>el('option',{value:v,textContent:n,selected:v===b.action.valeur})));s.onchange=()=>{b.action.valeur=s.value;garderTout()};d.append(s,el('p',{className:'aide',textContent:'G-Helper doit être lancé sur ce PC.'}))}
  else d.append(el('p',{className:'aide',textContent:AIDES[t]||''}))};
 
 const dessiner=()=>{grille();fiche()};

@@ -23,6 +23,9 @@ import (
 
 const version = 1
 
+// compilation augmente à chaque version livrée : une version plus récente remplace celle qui tourne.
+const compilation = 2
+
 type Serveur struct {
 	mag   *Magasin
 	sys   Systeme
@@ -377,6 +380,8 @@ func (s *Serveur) agir(b Bouton) error {
 		return s.sys.Lancer(b.Action.Valeur, b.Action.Args, b.Nom, e)
 	case "steam":
 		return s.sys.Steam()
+	case "ghelper":
+		return s.modeGHelper(b.Action.Valeur)
 	case "bureau":
 		s.sys.Bureau()
 	case "raccourci":

@@ -56,7 +56,7 @@ func (r *Reglages) routes() http.Handler {
 		r.s.mu.Lock()
 		code := r.s.code
 		r.s.mu.Unlock()
-		repondre(w, msg{"nom": nomPC(), "boutons": c.Boutons, "garder": c.Garder, "code": code, "ecrans": r.s.sys.Ecrans(),
+		repondre(w, msg{"compilation": compilation, "nom": nomPC(), "boutons": c.Boutons, "garder": c.Garder, "code": code, "ecrans": r.s.sys.Ecrans(),
 			"ecran": r.s.ecranChoisi().ID, "telephones": r.s.nbTelephones(), "demarrage": r.s.sys.AuDemarrage(),
 			"adresses": adressesLocales()})
 	})

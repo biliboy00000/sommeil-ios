@@ -408,7 +408,7 @@ struct OrdinateurVue: View {
     }
 
     private func outil(_ i: String, _ nom: String, _ f: @escaping () -> Void) -> some View {
-        Button { Vibre.touche(); f() } label: {
+        Button { Vibre.action(); f() } label: {
             Image(systemName: i).font(.system(size: 18, weight: .semibold)).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Couleur.tuile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
@@ -439,7 +439,7 @@ struct OrdinateurVue: View {
     }
 
     private func rond(_ i: String, _ nom: String, _ f: @escaping () -> Void) -> some View {
-        Button { Vibre.touche(); f() } label: { Image(systemName: i).font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44) }
+        Button { Vibre.action(); f() } label: { Image(systemName: i).font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44) }
             .accessibilityLabel(nom)
     }
 }

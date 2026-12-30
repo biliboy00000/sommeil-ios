@@ -66,7 +66,7 @@ final class ChampClavier: UIView, UIKeyInput {
             c.image = image.flatMap { UIImage(systemName: $0, withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .medium)) }
             c.baseForegroundColor = .white
             c.contentInsets = .init(top: 8, leading: 13, bottom: 8, trailing: 13)
-            let x = UIButton(configuration: c, primaryAction: UIAction { _ in UIDevice.current.playInputClick(); f() })
+            let x = UIButton(configuration: c, primaryAction: UIAction { _ in Vibre.touche(); f() })
             x.accessibilityLabel = label
             pile.addArrangedSubview(x)
             return x

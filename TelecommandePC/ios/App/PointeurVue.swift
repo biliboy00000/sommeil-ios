@@ -61,7 +61,7 @@ struct PointeurVue: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
             Spacer()
-            Button { Vibre.clic(); pointeur.valider() } label: {
+            Button { Vibre.action(); pointeur.valider() } label: {
                 Text("Valider").font(.title2.bold()).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 150)
                     .background(Couleur.texte, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
             }
@@ -75,7 +75,7 @@ struct PointeurVue: View {
 
     private var commandes: some View {
         VStack(spacing: 12) {
-            Button { Vibre.clic(); pointeur.recentrer() } label: {
+            Button { Vibre.action(); pointeur.recentrer() } label: {
                 Label("Recentrer", systemImage: "scope").font(.headline).frame(maxWidth: .infinity).frame(height: 54)
                     .background(Couleur.tuile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
@@ -106,7 +106,7 @@ struct PointeurVue: View {
     }
 
     private func touche(_ i: String, _ nom: String, _ f: @escaping () -> Void) -> some View {
-        Button { Vibre.touche(); f() } label: {
+        Button { Vibre.action(); f() } label: {
             Image(systemName: i).font(.system(size: 18, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 56)
                 .background(Couleur.tuile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }

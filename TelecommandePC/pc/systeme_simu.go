@@ -21,6 +21,7 @@ type simu struct {
 	demarre    bool
 	t0         time.Time
 	nuit       bool
+	ghelper    string
 	dernTouche string
 }
 
@@ -54,6 +55,13 @@ func (s *simu) Touches(n []string, f int) error {
 		return err
 	}
 	log.Println("touches", n, f)
+	s.mu.Lock()
+	for touche, mode := range map[string]string{"f16": "2", "f17": "0", "f18": "1"} {
+		if strings.Join(n, "+") == "ctrl+maj+alt+"+touche {
+			s.ghelper = `{"performance_mode":` + mode + `}`
+		}
+	}
+	s.mu.Unlock()
 	return nil
 }
 func (s *simu) OuvrirSite(u, t string, e Ecran) error { log.Println("site", u); return nil }
@@ -139,6 +147,11 @@ func (s *simu) AdressesMAC() []string { return []string{"02:00:00:00:00:01"} }
 func (s *simu) Programmes() []Programme {
 	return []Programme{{"Bloc-notes", "app:Microsoft.WindowsNotepad"}, {"Spotify", "app:Spotify"}, {"VLC", `C:\Program Files\VLC\vlc.exe`}}
 }
+func (s *simu) ConfigGHelper() (bool, []byte) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return true, []byte(s.ghelper)
+}
 func (s *simu) AuDemarrage() bool              { return s.demarre }
 func (s *simu) ReglerAuDemarrage(o bool) error { s.demarre = o; return nil }
 func (s *simu) OuvrirReglages(u string)        { fmt.Println("ouvrir", u) }
@@ -147,5 +160,7 @@ func fatal(m string) {
 	fmt.Fprintln(os.Stderr, m)
 	os.Exit(1)
 }
+
+func remplacerAncien() {}
 
 func barreDesTaches(func()) { select {} }

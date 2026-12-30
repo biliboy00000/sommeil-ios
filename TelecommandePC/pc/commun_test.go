@@ -3,6 +3,9 @@ package main
 import (
 	"bytes"
 	"encoding/hex"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -83,5 +86,35 @@ func TestReduire(t *testing.T) {
 				t.Fatal("couleur faussée", l, i, v)
 			}
 		}
+	}
+}
+
+func TestRaccourciGHelper(t *testing.T) {
+	for _, q := range [][3]string{
+		{"", "silencieux", "ctrl+maj+alt+f16"}, {"{}", "turbo", "ctrl+maj+alt+f18"},
+		{`{"keybind_profile_1":84,"modifier_keybind_alt":"win-shift"}`, "turbo", "maj+win+t"},
+		{`{"skip_hotkeys":1}`, "turbo", ""},
+	} {
+		r, err := raccourciGHelper([]byte(q[0]), modesGHelper[q[1]])
+		if strings.Join(r, "+") != q[2] || (err != nil) != (q[2] == "") {
+			t.Error(q, r, err)
+		}
+	}
+}
+
+// Les boutons déjà personnalisés sont gardés, les nouveaux s'ajoutent une seule fois.
+func TestAjoutAuxBoutonsExistants(t *testing.T) {
+	d := t.TempDir()
+	_ = os.WriteFile(filepath.Join(d, "config.json"), []byte(`{"id":"a","cle":"b","boutons":[{"id":"x","nom":"Perso","icone":"defaut-steam","fond":"#112233","action":{"type":"steam"}}]}`), 0o600)
+	m, err := ouvrirMagasin(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l := m.Lire().Boutons; len(l) != 3 || l[0].Nom != "Perso" || m.Lire().Cle != "b" {
+		t.Fatal(l)
+	}
+	_ = m.Changer(func(c *Config) { c.Boutons = c.Boutons[:1] })
+	if m, _ = ouvrirMagasin(d); len(m.Lire().Boutons) != 1 {
+		t.Fatal("bouton supprimé revenu")
 	}
 }

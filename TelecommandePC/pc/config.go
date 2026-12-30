@@ -27,6 +27,7 @@ import (
 //	steam      : Steam en mode Big Picture
 //	site       : ouvre Valeur dans le navigateur
 //	programme  : lance Valeur (chemin, raccourci .lnk ou « app:<AppID> ») avec Args
+//	ghelper    : mode de performance Valeur (silencieux, equilibre, turbo) de G-Helper
 //	raccourci  : touches de Valeur, par exemple « ctrl+maj+echap »
 type Action struct {
 	Type   string `json:"type"`
@@ -51,6 +52,7 @@ type Config struct {
 	Boutons     []Bouton `json:"boutons"`
 	PortReseau  int      `json:"port"`
 	PortReglage int      `json:"port_reglages"`
+	Etape       int      `json:"etape"` // nouveautés déjà ajoutées aux boutons existants
 }
 
 type Magasin struct {
@@ -110,7 +112,11 @@ func ouvrirMagasin(dossier string) (*Magasin, error) {
 	}
 	if m.c.Boutons == nil {
 		m.c.Boutons = boutonsParDefaut()
+	} else if m.c.Etape < 1 {
+		// Boutons déjà personnalisés : on ajoute seulement les nouveaux, à la fin.
+		m.c.Boutons = append(m.c.Boutons, boutonsGHelper()...)
 	}
+	m.c.Etape = 1
 	return m, m.ecrire()
 }
 
@@ -145,12 +151,19 @@ func (m *Magasin) Changer(f func(*Config)) error {
 	return m.ecrire()
 }
 
+func boutonsGHelper() []Bouton {
+	return []Bouton{
+		{ID: "silencieux", Nom: "Silencieux", Icone: "defaut-silencieux", Fond: "#1E2128", Action: Action{Type: "ghelper", Valeur: "silencieux"}},
+		{ID: "turbo", Nom: "Turbo", Icone: "defaut-turbo", Fond: "#1E2128", Action: Action{Type: "ghelper", Valeur: "turbo"}},
+	}
+}
+
 func boutonsParDefaut() []Bouton {
 	const sombre = "#1E2128"
 	b := func(id, nom, icone, fond, typ, val string) Bouton {
 		return Bouton{ID: id, Nom: nom, Icone: "defaut-" + icone, Fond: fond, Action: Action{Type: typ, Valeur: val}}
 	}
-	return []Bouton{
+	return append([]Bouton{
 		b("alimentation", "Éteindre", "alimentation", sombre, "alimentation", ""),
 		b("jellyfin", "Jellyfin", "jellyfin", sombre, "site", "http://localhost:8096"),
 		b("youtube", "YouTube", "youtube", sombre, "site", "https://www.youtube.com"),
@@ -160,11 +173,11 @@ func boutonsParDefaut() []Bouton {
 		b("cinema", "Cinéma", "cinema", sombre, "cinema", ""),
 		b("pointeur", "Curseur", "pointeur", sombre, "pointeur", ""),
 		b("ordinateur", "Ordinateur", "ordinateur", sombre, "ordinateur", ""),
-	}
+	}, boutonsGHelper()...)
 }
 
 var typesAction = map[string]bool{"alimentation": true, "bureau": true, "cinema": true, "pointeur": true,
-	"ordinateur": true, "steam": true, "site": true, "programme": true, "raccourci": true}
+	"ordinateur": true, "steam": true, "site": true, "programme": true, "raccourci": true, "ghelper": true}
 
 // verifierBoutons refuse une liste que l'app iPhone ne saurait pas afficher.
 func verifierBoutons(l []Bouton) error {
@@ -214,6 +227,10 @@ func verifierBoutons(l []Bouton) error {
 		case "programme":
 			if b.Action.Valeur == "" {
 				return errors.New("« " + b.Nom + " » : choisis un programme")
+			}
+		case "ghelper":
+			if _, ok := modesGHelper[b.Action.Valeur]; !ok {
+				return errors.New("« " + b.Nom + " » : choisis un mode de G-Helper")
 			}
 		case "raccourci":
 			if _, err := decouperRaccourci(b.Action.Valeur); err != nil {

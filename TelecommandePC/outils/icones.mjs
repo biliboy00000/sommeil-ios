@@ -20,7 +20,7 @@ const symboles = { power: 'Alimentation', moon: 'Veille', lock: 'Verrouiller', m
   music: 'Musique', headphones: 'Casque', radio: 'Radio', mic: 'Micro', 'volume-2': 'Volume', 'volume-x': 'Muet', play: 'Lecture', pause: 'Pause', 'skip-forward': 'Suivant', 'maximize': 'Plein écran',
   globe: 'Site', search: 'Recherche', star: 'Favori', heart: 'Cœur', house: 'Maison', folder: 'Dossier', image: 'Photo', camera: 'Caméra', keyboard: 'Clavier', mouse: 'Souris',
   'layout-grid': 'Grille', settings: 'Réglages', terminal: 'Terminal', 'file-text': 'Document', mail: 'Mail', 'message-circle': 'Message', calendar: 'Calendrier', clock: 'Horloge', cloud: 'Nuage',
-  sun: 'Soleil', lightbulb: 'Lumière', 'refresh-cw': 'Actualiser', x: 'Fermer', download: 'Téléchargement', 'shopping-cart': 'Achats', newspaper: 'Actualités', trophy: 'Sport', book: 'Livre', rocket: 'Fusée', wrench: 'Outil', 'crosshair': 'Viseur' };
+  sun: 'Soleil', lightbulb: 'Lumière', 'refresh-cw': 'Actualiser', x: 'Fermer', download: 'Téléchargement', 'shopping-cart': 'Achats', newspaper: 'Actualités', trophy: 'Sport', book: 'Livre', rocket: 'Fusée', feather: 'Plume', gauge: 'Compteur', fan: 'Ventilateur', zap: 'Éclair', wrench: 'Outil', 'crosshair': 'Viseur' };
 
 const bib = [];
 for (const [n, [nom, c]] of Object.entries(logos)) bib.push({ n: nom, c, s: `<path fill="currentColor" d="${chemin(n)}"/>` });
@@ -30,11 +30,13 @@ fs.writeFileSync(`${racine}/pc/bibliotheque.json`, JSON.stringify(bib));
 const tuile = (s, c, t = 0.56) => `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" color="${c}"><svg x="${96 - 96 * t}" y="${96 - 96 * t}" width="${192 * t}" height="${192 * t}" viewBox="0 0 24 24">${s}</svg></svg>`;
 const logo = (n, t) => tuile(`<path fill="currentColor" d="${chemin(n)}"/>`, logos[n][1], t);
 const svg = c => `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">${c}</svg>`;
+const trait = (n, c) => tuile(`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${interieur(n)}</g>`, c, 0.54);
 const ordi = fs.readFileSync(`${ici}/ordinateur-dessin.png`).toString('base64');
 // Les quatre derniers reprennent le dessin d'Adam : carrés bleu ciel, hexagone rouge, viseur blanc, ordinateur.
 const defauts = {
   alimentation: tuile(`<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${interieur('power')}</g>`, '#FF5A4F', 0.54),
   jellyfin: logo('jellyfin', 0.6), youtube: logo('youtube', 0.66), netflix: logo('netflix', 0.56), steam: logo('steam', 0.64),
+  silencieux: trait('feather', '#8FD6E8'), turbo: trait('rocket', '#FF8A3D'),
   bureau: svg([[44, 44], [101, 44], [44, 101], [101, 101]].map(([x, y]) => `<rect x="${x}" y="${y}" width="47" height="47" rx="5" fill="#8FD6E8"/>`).join('')),
   cinema: svg(`<path d="M96 28 155 62v68l-59 34-59-34V62Z" fill="none" stroke="#FF3B3F" stroke-width="8" stroke-linejoin="round"/><path d="M82 72v48l40-24Z" fill="#FF3B3F" stroke="#FF3B3F" stroke-width="6" stroke-linejoin="round"/>`),
   pointeur: svg(`<g stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M96 36v34M96 122v34M36 96h34M122 96h34"/></g><circle cx="96" cy="96" r="6.5" fill="#fff"/>`),

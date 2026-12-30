@@ -46,7 +46,16 @@ jobs:
           $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
           $i.Save("$env:RUNNER_TEMP\programme.png")
-          Stop-Process $p
+          # Une version plus récente doit remplacer celle qui tourne.
+          (Get-Content serveur.go) -replace 'const compilation = \d+', 'const compilation = 999' | Set-Content serveur.go -Encoding utf8
+          go build -ldflags "-H windowsgui" -o "$env:RUNNER_TEMP\TelecommandePC-suivant.exe" .
+          $q = Start-Process "$env:RUNNER_TEMP\TelecommandePC-suivant.exe" -ArgumentList '-demarrage' -PassThru
+          Start-Sleep 6
+          $p.Refresh(); $q.Refresh()
+          if (-not $p.HasExited) { throw "l'ancienne version tourne toujours" }
+          if ($q.HasExited) { throw "la nouvelle version n'a pas pris la place" }
+          "Remplacement de l'ancienne version : bon"
+          Stop-Process $q
       - uses: actions/upload-artifact@v4
         if: always()
         with:

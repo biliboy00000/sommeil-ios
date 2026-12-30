@@ -656,6 +656,57 @@ func (p *pc) Programmes() []Programme {
 	return r
 }
 
+// parcourirProcessus appelle f pour chaque programme en cours, jusqu'à ce qu'il rende vrai.
+func parcourirProcessus(f func(nom string, pid uint32) bool) bool {
+	photo, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(photo)
+	e := windows.ProcessEntry32{}
+	e.Size = uint32(unsafe.Sizeof(e))
+	for err = windows.Process32First(photo, &e); err == nil; err = windows.Process32Next(photo, &e) {
+		if f(strings.ToLower(windows.UTF16ToString(e.ExeFile[:])), e.ProcessID) {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *pc) ConfigGHelper() (bool, []byte) {
+	if !parcourirProcessus(func(nom string, _ uint32) bool { return nom == "ghelper.exe" }) {
+		return false, nil
+	}
+	b, _ := os.ReadFile(filepath.Join(os.Getenv("APPDATA"), "GHelper", "config.json"))
+	return true, b
+}
+
+// remplacerAncien arrête les autres exemplaires de ce programme (et rien d'autre).
+func remplacerAncien() {
+	parcourirProcessus(func(nom string, pid uint32) bool {
+		if strings.HasPrefix(nom, "telecommandepc") && strings.HasSuffix(nom, ".exe") && pid != uint32(os.Getpid()) {
+			if k, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, pid); err == nil {
+				_ = windows.TerminateProcess(k, 0)
+				windows.CloseHandle(k)
+			}
+		}
+		return false
+	})
+}
+
+// suivreDemarrage : si « Lancer avec Windows » était coché pour une version rangée ailleurs, vise celle-ci.
+func (p *pc) suivreDemarrage() {
+	k, err := registry.OpenKey(registry.CURRENT_USER, cleDemarrage, registry.QUERY_VALUE)
+	if err != nil {
+		return
+	}
+	_, _, err = k.GetStringValue("TelecommandePC")
+	k.Close()
+	if err == nil && !p.AuDemarrage() {
+		_ = p.ReglerAuDemarrage(true)
+	}
+}
+
 const cleDemarrage = `Software\Microsoft\Windows\CurrentVersion\Run`
 
 func (p *pc) AuDemarrage() bool {
@@ -710,6 +761,7 @@ func fatal(m string) {
 }
 
 func barreDesTaches(ouvrir func()) {
+	(&pc{}).suivreDemarrage()
 	systray.Run(func() {
 		systray.SetIcon(iconeApp)
 		systray.SetTooltip("Télécommande PC")

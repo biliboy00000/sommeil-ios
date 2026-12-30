@@ -3,6 +3,7 @@ package main
 
 import (
 	"crypto/tls"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -40,10 +41,18 @@ func main() {
 	// Déjà lancé ? On montre simplement sa fenêtre.
 	local, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", c.PortReglage))
 	if err != nil {
-		if dejaLance(page) {
+		if n, oui := dejaLance(page); oui && n >= compilation {
 			sys.OuvrirReglages(page)
 			return
+		} else if oui {
+			remplacerAncien() // mise à jour : l'ancienne version laisse la place
+			for i := 0; i < 20 && err != nil; i++ {
+				time.Sleep(200 * time.Millisecond)
+				local, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", c.PortReglage))
+			}
 		}
+	}
+	if err != nil {
 		fatal(fmt.Sprintf("Le port %d est utilisé par un autre programme.", c.PortReglage))
 	}
 	cert, emp, err := certificat(mag.dossier)
@@ -75,14 +84,16 @@ func main() {
 	barreDesTaches(func() { sys.OuvrirReglages(page) }) // ne revient qu'à la fermeture
 }
 
-func dejaLance(page string) bool {
+func dejaLance(page string) (int, bool) {
 	h := http.Client{Timeout: 2 * time.Second}
 	r, err := h.Get(strings.Replace(page, "/?", "/api/etat?", 1))
 	if err != nil {
-		return false
+		return 0, false
 	}
-	r.Body.Close()
-	return r.StatusCode == 200
+	defer r.Body.Close()
+	var e struct{ Compilation int }
+	_ = json.NewDecoder(r.Body).Decode(&e)
+	return e.Compilation, r.StatusCode == 200
 }
 
 // annoncer publie le PC sur le réseau local (Bonjour) : le téléphone le retrouve même si la box

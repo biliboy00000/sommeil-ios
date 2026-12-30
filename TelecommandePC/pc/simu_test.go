@@ -87,7 +87,7 @@ func TestCle(t *testing.T) {
 func TestLiaison(t *testing.T) {
 	_, _, ouvrir := essaiServeur(t)
 	w := ouvrir("/ws")
-	if m := attendre(t, w, "infos"); len(m["boutons"].([]any)) != 9 {
+	if m := attendre(t, w, "infos"); len(m["boutons"].([]any)) != 11 {
 		t.Fatal(m)
 	}
 	dire(t, w, `{"t":"clic","x":0.5,"y":0.11}`)
@@ -143,5 +143,16 @@ func BenchmarkImage1080(b *testing.B) {
 	for b.Loop() {
 		im := reduire(c, 1280)
 		_, _ = enJPEG(im, 72, nil)
+	}
+}
+
+func TestGHelper(t *testing.T) {
+	_, _, ouvrir := essaiServeur(t)
+	w := ouvrir("/ws")
+	for id, texte := range map[string]string{"turbo": "Mode Turbo activé", "silencieux": "Mode Silencieux activé"} {
+		dire(t, w, `{"t":"appuyer","id":"`+id+`"}`)
+		if m := attendre(t, w, "fait"); m["texte"] != texte {
+			t.Fatal(m)
+		}
 	}
 }

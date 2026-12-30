@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -243,4 +244,54 @@ func TestReste(t *testing.T) {
 		t.Error("repère de calibration invisible,", rouge)
 	}
 	p.CacherCible()
+}
+
+// Un programme qui réserve Ctrl+Maj+Alt+F16 et F18, comme G-Helper, doit bien les recevoir.
+func TestRaccourcisGlobaux(t *testing.T) {
+	p := pcEssai(t)
+	recu, pret := make(chan uintptr, 4), make(chan bool, 1)
+	go func() {
+		runtime.LockOSThread()
+		ok := true
+		for _, vk := range []uintptr{0x7F, 0x81} {
+			r, _, _ := user32.NewProc("RegisterHotKey").Call(0, vk, 0x1|0x2|0x4, vk)
+			ok = ok && r != 0
+		}
+		pret <- ok
+		var m struct {
+			H    uintptr
+			M    uint32
+			W, L uintptr
+			_    [24]byte
+		}
+		for {
+			if r, _, _ := pGetMessage.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0); int32(r) <= 0 {
+				return
+			}
+			if m.M == 0x312 {
+				recu <- m.W
+			}
+		}
+	}()
+	if !<-pret {
+		t.Fatal("réservation impossible")
+	}
+	for mode, vk := range map[string]uintptr{"silencieux": 0x7F, "turbo": 0x81} {
+		noms, err := raccourciGHelper(nil, modesGHelper[mode])
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = p.Touches(noms, 1)
+		select {
+		case v := <-recu:
+			if v != vk {
+				t.Error(mode, v)
+			}
+		case <-time.After(3 * time.Second):
+			t.Error(mode, "raccourci non reçu")
+		}
+	}
+	if l, _ := p.ConfigGHelper(); l {
+		t.Error("G-Helper n'est pas là")
+	}
 }

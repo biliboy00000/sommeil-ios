@@ -35,6 +35,15 @@ struct Accueil: View {
         }
         .background(Couleur.fond.ignoresSafeArea())
         .foregroundStyle(Couleur.texte)
+        .overlay(alignment: .top) {
+            if let a = liaison.annonce {
+                Label(a, systemImage: "checkmark.circle.fill").font(.subheadline.weight(.semibold)).foregroundStyle(.black)
+                    .padding(.horizontal, 18).frame(height: 46).background(Couleur.ciel, in: Capsule()).padding(.top, 2)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: liaison.annonce)
+        .onAppear { Vibre.preparer() }
         .sheet(item: $page) { p in
             Group {
                 switch p {
@@ -84,8 +93,8 @@ struct Accueil: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Le PC ne répond pas. Il est peut-être éteint, en veille ou sur un autre Wi-Fi.").font(.subheadline)
             HStack {
-                Button("Réessayer") { liaison.reessayer() }.buttonStyle(.borderedProminent).foregroundStyle(.black)
-                Button("Réveiller le PC") { Vibre.touche(); liaison.reveiller() }.buttonStyle(.bordered)
+                Button("Réessayer") { Vibre.action(); liaison.reessayer() }.buttonStyle(.borderedProminent).foregroundStyle(.black)
+                Button("Réveiller le PC") { Vibre.action(); liaison.reveiller() }.buttonStyle(.bordered)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,7 +103,7 @@ struct Accueil: View {
     }
 
     private func appuyer(_ b: Bouton) {
-        Vibre.touche()
+        Vibre.action()
         guard enLigne else { liaison.reessayer(); return }
         switch b.action.type {
         case "alimentation": page = .alimentation
@@ -139,14 +148,14 @@ struct Commandes: View {
             HStack(spacing: 16) {
                 colonne {
                     Repetee(nom: "Monter le son") { liaison.touche("volumeplus") } contenu: { case_("plus", $0) }
-                    Button { Vibre.touche(); liaison.touche("muet") } label: { case_("speaker.slash.fill", false) }.accessibilityLabel("Couper le son")
+                    Button { Vibre.action(); liaison.touche("muet") } label: { case_("speaker.slash.fill", false) }.accessibilityLabel("Couper le son")
                     Repetee(nom: "Baisser le son") { liaison.touche("volumemoins") } contenu: { case_("minus", $0) }
                 }
                 Fleches().frame(width: hauteur, height: hauteur)
                 colonne {
-                    Button { Vibre.touche(); liaison.touche("navretour") } label: { case_("arrow.uturn.backward", false) }.accessibilityLabel("Page précédente")
-                    Button { Vibre.touche(); liaison.touche("echap") } label: { Text("Échap").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, maxHeight: .infinity) }
-                    Button { Vibre.touche(); liaison.touche("f") } label: { case_("arrow.up.left.and.arrow.down.right", false) }.accessibilityLabel("Vidéo en plein écran")
+                    Button { Vibre.action(); liaison.touche("navretour") } label: { case_("arrow.uturn.backward", false) }.accessibilityLabel("Page précédente")
+                    Button { Vibre.action(); liaison.touche("echap") } label: { Text("Échap").font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, maxHeight: .infinity) }
+                    Button { Vibre.action(); liaison.touche("f") } label: { case_("arrow.up.left.and.arrow.down.right", false) }.accessibilityLabel("Vidéo en plein écran")
                 }
             }
             .frame(height: hauteur)
@@ -170,7 +179,7 @@ struct Commandes: View {
     }
 
     private func lecture(_ i: String, _ nom: String, _ k: String) -> some View {
-        Button { Vibre.touche(); liaison.touche(k) } label: {
+        Button { Vibre.action(); liaison.touche(k) } label: {
             Image(systemName: i).font(.system(size: 20, weight: .semibold)).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Couleur.tuile, in: Capsule())
         }
@@ -190,7 +199,7 @@ struct Fleches: View {
                 fleche("chevron.down", "Bas", "bas", 0, t * 0.345, t)
                 fleche("chevron.left", "Gauche", "gauche", -t * 0.345, 0, t)
                 fleche("chevron.right", "Droite", "droite", t * 0.345, 0, t)
-                Button { Vibre.clic(); liaison.touche("entree") } label: {
+                Button { Vibre.action(); liaison.touche("entree") } label: {
                     Text("OK").font(.system(size: 18, weight: .bold)).frame(width: t * 0.38, height: t * 0.38).background(Couleur.relief, in: Circle())
                 }
                 .buttonStyle(Enfonce())
@@ -222,7 +231,7 @@ struct BandeauArret: View {
                     .font(.headline).monospacedDigit()
             }
             Spacer()
-            Button("Annuler") { liaison.alimentation("annuler") }.buttonStyle(.borderedProminent).tint(Couleur.texte).foregroundStyle(.black)
+            Button("Annuler") { Vibre.action(); liaison.alimentation("annuler") }.buttonStyle(.borderedProminent).tint(Couleur.texte).foregroundStyle(.black)
         }
         .padding(14)
         .background(Couleur.rouge.opacity(0.28), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -253,7 +262,7 @@ struct FeuilleAlimentation: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func faire(_ a: String) { Vibre.clic(); liaison.alimentation(a); fermer() }
+    private func faire(_ a: String) { Vibre.action(); liaison.alimentation(a); fermer() }
 
     private func grand(_ t: String, _ i: String, _ c: Color, _ a: String) -> some View {
         Button { faire(a) } label: {
@@ -318,7 +327,7 @@ struct FeuilleCinema: View {
             ScrollView {
                 VStack(spacing: 8) {
                     ForEach(f) { x in
-                        Button { Vibre.touche(); liaison.garder(x.app, !x.garder) } label: {
+                        Button { Vibre.action(); liaison.garder(x.app, !x.garder) } label: {
                             HStack(spacing: 13) {
                                 Image(systemName: x.garder ? "circle" : "checkmark.circle.fill").font(.title3).foregroundStyle(x.garder ? Couleur.doux : Couleur.rouge)
                                 VStack(alignment: .leading, spacing: 1) {
@@ -334,7 +343,7 @@ struct FeuilleCinema: View {
                     }
                 }
             }
-            principal(enCours ? "Fermeture…" : n == 0 ? "Lancer le mode cinéma" : n == 1 ? "Fermer 1 app" : "Fermer \(n) apps") { Vibre.clic(); lancer() }.disabled(enCours)
+            principal(enCours ? "Fermeture…" : n == 0 ? "Lancer le mode cinéma" : n == 1 ? "Fermer 1 app" : "Fermer \(n) apps") { Vibre.action(); lancer() }.disabled(enCours)
         } else {
             ProgressView(direct ? "Fermeture des apps…" : "Lecture des apps ouvertes…").frame(maxWidth: .infinity, minHeight: 160)
         }
@@ -359,7 +368,7 @@ struct FeuilleCinema: View {
                 }
             }
             Button("Forcer la fermeture", role: .destructive) {
-                Vibre.clic()
+                Vibre.action()
                 liaison.envoyer(["t": "cinema_forcer", "ids": b.restantes.map { NSNumber(value: $0.id) }])
             }
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -384,11 +393,19 @@ struct Reglages: View {
     @AppStorage("cinemaDirect") private var direct = false
     @AppStorage("vitesse") private var vitesse = 1.4
     @AppStorage("clavierAuto") private var clavierAuto = true
+    @AppStorage("vibration") private var vibration = 2
     @State private var confirmer = false
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Vibration des boutons") {
+                    Picker("Vibration", selection: $vibration) {
+                        Text("Aucune").tag(0); Text("Légère").tag(1); Text("Normale").tag(2); Text("Forte").tag(3)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: vibration) { _, _ in Vibre.touche() }
+                }
                 if liaison.ecrans.count > 1 {
                     Section("Écran piloté") {
                         Picker("Écran", selection: Binding(get: { liaison.ecran }, set: { liaison.envoyer(["t": "choisir_ecran", "id": $0]) })) {

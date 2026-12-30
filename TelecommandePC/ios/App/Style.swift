@@ -19,18 +19,50 @@ extension Color {
 }
 
 @MainActor enum Vibre {
-    private static let leger = UIImpactFeedbackGenerator(style: .light), net = UIImpactFeedbackGenerator(style: .rigid)
-    static func touche() { leger.impactOccurred() }
-    static func clic() { net.impactOccurred(intensity: 0.8) }
-    static func succes() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+    enum Force: Int, CaseIterable { case aucune, legere, normale, forte }
+    static var force: Force { Force(rawValue: UserDefaults.standard.object(forKey: "vibration") as? Int ?? 2) ?? .normale }
+
+    private static let doux = UIImpactFeedbackGenerator(style: .light), moyen = UIImpactFeedbackGenerator(style: .medium)
+    private static let lourd = UIImpactFeedbackGenerator(style: .heavy), net = UIImpactFeedbackGenerator(style: .rigid)
+    private static let cran = UISelectionFeedbackGenerator()
+    private static var derniere = 0.0
+
+    private static func jouer(_ g: UIImpactFeedbackGenerator, _ i: CGFloat) {
+        derniere = CACurrentMediaTime()
+        g.impactOccurred(intensity: i)
+        g.prepare() // garde le moteur prêt : la vibration suivante part sans retard
+    }
+
+    /// Une touche qui s'enfonce.
+    static func touche() {
+        switch force {
+        case .aucune: break
+        case .legere: jouer(doux, 0.8)
+        case .normale: jouer(moyen, 1)
+        case .forte: jouer(lourd, 1)
+        }
+    }
+
+    /// Un clic de souris, plus sec.
+    static func clic() { if force != .aucune { jouer(net, force == .legere ? 0.55 : force == .normale ? 0.85 : 1) } }
+
+    /// Un cran, pendant une répétition.
+    static func tic() { if force != .aucune { cran.selectionChanged() } }
+
+    /// Dans l'action d'un bouton : rattrape un appui trop bref pour avoir vibré à l'enfoncement.
+    static func action() { if CACurrentMediaTime() - derniere > 0.6 { touche() } }
+
+    static func succes() { if force != .aucune { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+    static func preparer() { for g in [doux, moyen, lourd, net] { g.prepare() } }
 }
 
-/// S'enfonce un peu sous le doigt, comme une vraie touche.
+/// S'enfonce un peu sous le doigt et vibre dès l'appui, comme une vraie touche.
 struct Enfonce: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
         c.label.scaleEffect(c.isPressed ? 0.94 : 1).brightness(c.isPressed ? 0.1 : 0)
             .animation(.easeOut(duration: 0.1), value: c.isPressed)
             .contentShape(Rectangle())
+            .onChange(of: c.isPressed) { _, p in if p { Vibre.touche() } }
     }
 }
 
@@ -70,7 +102,7 @@ struct Repetee<C: View>: View {
                 action()
                 repetition = Task {
                     try? await Task.sleep(for: .milliseconds(420))
-                    while !Task.isCancelled { action(); try? await Task.sleep(for: .milliseconds(90)) }
+                    while !Task.isCancelled { Vibre.tic(); action(); try? await Task.sleep(for: .milliseconds(90)) }
                 }
             })
             .accessibilityElement(children: .ignore)

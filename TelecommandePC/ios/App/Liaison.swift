@@ -160,6 +160,7 @@ final class Verificateur: NSObject, URLSessionDelegate {
     @Published private(set) var saisie = Saisie(actif: false, zone: .zero, numero: 0)
     @Published private(set) var arret: (action: String, fin: Date)?
     @Published var message: String?
+    @Published private(set) var annonce: String?
 
     let recherche = Recherche()
     private var ws: URLSessionWebSocketTask?
@@ -302,6 +303,11 @@ final class Verificateur: NSObject, URLSessionDelegate {
         case "arret":
             let a = j["a"] as? String ?? ""
             arret = a.isEmpty ? nil : (a, Date().addingTimeInterval((j["s"] as? NSNumber)?.doubleValue ?? 0))
+        case "fait":
+            let a = j["texte"] as? String
+            annonce = a
+            Vibre.succes()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in if self?.annonce == a { self?.annonce = nil } }
         case "erreur": message = j["message"] as? String
         default: break
         }
