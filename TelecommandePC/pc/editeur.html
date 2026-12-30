@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Télécommande PC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--fond:light-dark(#E9E6DF,#12191F);--carte:light-dark(#FBFAF7,#1B252D);--encre:light-dark(#16222B,#EEF1F1);--doux:light-dark(#56636C,#9DABB4);--trait:light-dark(#D3CEC3,#2F3D47);--champ:light-dark(#fff,#111920);--fort:light-dark(#1F5F78,#8FD6E8);--surfort:light-dark(#fff,#0E1A21);--rouge:light-dark(#C4262C,#FF7A7C)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:20px}h2{font-size:22px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--trait);background:var(--carte);border-radius:10px;padding:8px 14px;min-height:40px}
+button:hover{border-color:var(--fort)}
+button.fort{background:var(--fort);border-color:var(--fort);color:var(--surfort);font-weight:600}
+button.nu{border-color:transparent;background:none}
+button.danger{color:var(--rouge)}
+:focus-visible{outline:2.5px solid var(--fort);outline-offset:2px}
+header{display:flex;align-items:center;gap:22px;padding:14px 26px;flex-wrap:wrap}
+nav{display:flex;gap:4px}
+nav button[aria-selected=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+#etat{margin-left:auto;color:var(--doux);display:flex;gap:8px;align-items:center}
+#etat i{width:9px;height:9px;border-radius:50%;background:var(--trait)}#etat.oui i{background:#2FA36B}
+main{flex:1;overflow:auto;padding:6px 26px 26px}
+#boutons{display:grid;grid-template-columns:minmax(290px,340px) minmax(0,1fr);gap:34px;max-width:1120px;margin:0 auto;align-items:start}
+.tel{background:#0E1216;border-radius:50px;padding:12px;box-shadow:0 0 0 2px #39444C,0 24px 40px -22px #0009;color:#F2F0EB;position:sticky;top:0}
+.vitre{background:#101318;border-radius:40px;padding:15px 14px 18px;min-height:590px;display:flex;flex-direction:column;overflow:hidden}
+.ilot{width:86px;height:24px;border-radius:20px;background:#000;margin:0 auto 14px}
+.pcn{font-size:13px;color:#A9B2B8;margin:0 4px 12px;display:flex;gap:7px;align-items:center}.pcn::before{content:"";width:7px;height:7px;border-radius:50%;background:#46C987}
+#grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 9px;touch-action:none}
+.b{all:unset;cursor:grab;text-align:center;font-size:11.5px;line-height:1.2;color:#DFE3E5;border-radius:18px}
+.b span{display:block;aspect-ratio:1;border-radius:18px;margin-bottom:5px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff14}
+.b img{width:100%;height:100%;display:block;pointer-events:none;object-fit:cover}
+.b em{font-style:normal;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b[aria-pressed=true] span{outline:3px solid #8FD6E8;outline-offset:2px}
+.b:focus-visible span{outline:3px solid #fff;outline-offset:2px}
+.b.tire{opacity:.35}
+.b.plus span{display:grid;place-items:center;font-size:27px;font-weight:300;color:#8D989F;border:1.5px dashed #4A565E;box-shadow:none}
+.bas{margin-top:auto;padding-top:20px;display:grid;grid-template-columns:44px 1fr 44px;gap:18px;align-items:center;opacity:.5}
+.bas i{background:#1E2128;border-radius:22px;height:118px}.bas b{background:#1E2128;border-radius:50%;aspect-ratio:1;max-width:128px;width:100%;margin:auto;display:grid;place-items:center}.bas b::after{content:"";width:36%;aspect-ratio:1;border-radius:50%;background:#333944}
+.fiche{background:var(--carte);border:1px solid var(--trait);border-radius:20px;padding:24px 26px;display:grid;gap:20px}
+.tete{display:flex;gap:16px;align-items:center}.tete h2{flex:1;overflow-wrap:anywhere}
+.gros{width:68px;height:68px;border-radius:19px;overflow:hidden;flex:none}.gros img{width:100%;height:100%;object-fit:cover}
+label,fieldset legend{font-weight:600;display:block;margin-bottom:6px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+input[type=text],input[type=search],select{width:100%;background:var(--champ);border:1px solid var(--trait);border-radius:10px;padding:9px 12px;min-height:42px}
+.aide{color:var(--doux);font-size:13.5px;margin-top:6px}
+.ligne{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ligne input[type=text]{flex:1 1 240px;width:auto}
+.coul{display:flex;gap:8px;flex-wrap:wrap}
+.coul button{width:34px;height:34px;min-height:0;border-radius:50%;padding:0;border:1px solid #0003}
+.coul button[aria-pressed=true]{outline:2.5px solid var(--fort);outline-offset:2px}
+.coul input{width:44px;height:34px;padding:0;border:1px solid var(--trait);border-radius:9px;background:none}
+#biblio{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px;max-height:206px;overflow:auto;padding:4px;margin-top:9px}
+#biblio button{padding:0;aspect-ratio:1;min-height:0;background:#1E2128;border-color:#1E2128;border-radius:13px;display:grid;place-items:center}
+#biblio button:hover{border-color:#8FD6E8}#biblio svg{width:27px;height:27px}
+#progs{max-height:210px;overflow:auto;border:1px solid var(--trait);border-radius:10px;margin-top:8px}
+#progs button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;min-height:38px}#progs button:hover,#progs button[aria-pressed=true]{background:var(--fond)}
+.pied{display:flex;gap:10px;border-top:1px solid var(--trait);padding-top:18px;flex-wrap:wrap}.pied .danger{margin-left:auto}
+.err{color:var(--rouge);font-weight:600}
+#relier,#reglages{max-width:880px;margin:0 auto;display:grid;gap:18px}
+.deux{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center}
+#qr{width:260px;height:260px;border-radius:16px;background:#fff;padding:6px;image-rendering:pixelated;display:block}
+ol{margin:12px 0 0;padding-left:20px}li{margin:7px 0}
+.code{font:600 30px/1.2 "Cascadia Mono",Consolas,monospace;letter-spacing:.12em}
+.case{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0;cursor:pointer}.case input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--fort);flex:none}
+.puces{display:flex;gap:8px;flex-wrap:wrap}.puces button{min-height:34px;padding:4px 12px;border-radius:20px}
+#avis{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--encre);color:var(--fond);border-radius:12px;padding:11px 18px;display:flex;gap:14px;align-items:center;max-width:90vw}
+#avis button{background:none;border:0;color:inherit;text-decoration:underline;padding:0;min-height:0}
+@media(max-width:760px){#boutons,.deux{grid-template-columns:minmax(0,1fr)}.tel{position:static;max-width:340px;margin:auto;width:100%}header,main{padding-inline:16px}}
+</style></head><body>
+<header><h1>Télécommande</h1>
+<nav role="tablist"><button class="nu" role="tab" data-o="boutons">Boutons</button><button class="nu" role="tab" data-o="relier">Relier l'iPhone</button><button class="nu" role="tab" data-o="reglages">Réglages</button></nav>
+<div id="etat"><i></i><span></span></div></header>
+<main>
+<section id="boutons"><div class="tel"><div class="vitre"><div class="ilot"></div><div class="pcn" id="pcn"></div><div id="grille"></div><div class="bas"><i></i><b></b><i></i></div></div></div>
+<div><div class="fiche" id="fiche"></div></div></section>
+<section id="relier" hidden><div class="fiche deux"><img id="qr" alt="QR code à scanner avec l'app Télécommande"><div><h2>Scanne ce code avec l'app</h2>
+<ol><li>Mets l'iPhone sur le même Wi-Fi que ce PC.</li><li>Ouvre l'app Télécommande et touche « Scanner le QR code ».</li><li>Si Windows demande d'autoriser l'accès au réseau, accepte pour les réseaux privés.</li></ol></div></div>
+<div class="fiche"><div><b>Sans appareil photo :</b> dans l'app, touche « Utiliser un code », choisis ce PC et tape</div><div class="code" id="code"></div><p class="aide" id="adr"></p></div></section>
+<section id="reglages" hidden><div class="fiche"><label class="case"><input type="checkbox" id="demar"><span><b>Lancer avec Windows</b><br><span class="aide">Sans cela, la télécommande ne marche qu'après avoir ouvert ce programme à la main.</span></span></label></div>
+<div class="fiche"><div><label for="ecr">Écran piloté</label><select id="ecr"></select><p class="aide">Le curseur et l'affichage sur l'iPhone suivent cet écran. Les sites et les apps s'y ouvrent aussi.</p></div></div>
+<div class="fiche"><div><b>Apps que le mode cinéma laisse ouvertes</b><p class="aide">Tu peux aussi en ajouter depuis l'iPhone, au moment de lancer le mode cinéma.</p></div><div class="puces" id="garder"></div><div class="ligne"><input type="text" id="ngarder" placeholder="Discord.exe" aria-label="Nom du programme à garder"><button id="agarder">Ajouter</button></div></div>
+<div class="fiche ligne"><button id="defaut">Remettre les boutons d'origine</button><button class="danger" id="ncle">Déconnecter tous les téléphones</button></div></section>
+</main><div id="avis" role="status" hidden></div>
+<script>
+{
+const BIB=/*BIBLIOTHEQUE*/[];
+const J=new URLSearchParams(location.search).get('j')||'',$=i=>document.getElementById(i);
+const el=(n,p={},...e)=>{const x=document.createElement(n);for(const[k,v]of Object.entries(p))k in x&&k!=='list'?x[k]=v:x.setAttribute(k,v);x.append(...e);return x};
+const api=async(c,d)=>{const r=await fetch('/api/'+c,{method:d===undefined?'GET':'POST',headers:{'X-Jeton':J},body:d===undefined?undefined:d instanceof Blob?d:JSON.stringify(d)});const j=await r.json();if(!r.ok)throw Error(j.erreur||'Erreur');return j};
+const img=n=>`/api/icone/${encodeURIComponent(n)}?j=${encodeURIComponent(J)}`;
+const TYPES={site:'Ouvrir un site',programme:'Lancer un programme',raccourci:'Envoyer un raccourci clavier',steam:'Ouvrir Steam en Big Picture',bureau:'Revenir au bureau',cinema:'Mode cinéma',alimentation:'Menu éteindre, veille, redémarrer',pointeur:'Curseur façon Wiimote',ordinateur:"Écran de l'ordinateur"};
+const AIDES={steam:"Lance Steam s'il est fermé.",bureau:'Réduit toutes les fenêtres.',cinema:"Ferme les apps et coupe l'éclairage nocturne.",alimentation:'Ouvre un menu sur le téléphone.',pointeur:"Vise l'écran avec le téléphone, avec clics et défilement.",ordinateur:"Affiche l'écran du PC sur le téléphone, avec souris et clavier."};
+const FONDS=['#1E2128','#F2F0EB','#14384A','#5B1620','#123F2C','#3A2458','#5A3A10','#000000'];
+let E={boutons:[]},sel=null,progs=null,annule=null,minuterie,filtre='';
+const avis=(t,action,f)=>{const a=$('avis');a.replaceChildren(el('span',{textContent:t}));if(action)a.append(el('button',{textContent:action,onclick:()=>{a.hidden=true;f()}}));a.hidden=false;clearTimeout(avis.t);avis.t=setTimeout(()=>a.hidden=true,action?8000:3500)};
+const choisi=()=>E.boutons.find(b=>b.id===sel);
+
+let envoi=Promise.resolve();
+const garderTout=()=>{clearTimeout(minuterie);minuterie=setTimeout(()=>{envoi=envoi.then(async()=>{const e=$('ferr');try{await api('boutons',E.boutons);if(e)e.textContent=''}catch(x){if(e)e.textContent=x.message+'. Ce changement n\'est pas encore enregistré.'}})},350)};
+
+const grille=()=>{const g=$('grille');g.replaceChildren(...E.boutons.map((b,i)=>{
+ const s=el('span');s.style.background=b.fond;s.append(el('img',{src:img(b.icone),alt:'',draggable:false}));
+ const x=el('button',{className:'b','aria-pressed':b.id===sel,title:'Glisser pour déplacer'},s,el('em',{textContent:b.nom}));x.dataset.id=b.id;
+ x.onclick=()=>{sel=b.id;filtre='';dessiner()};
+ x.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];if(!d||!e.altKey)return;e.preventDefault();const n=Math.max(0,Math.min(E.boutons.length-1,i+d));E.boutons.splice(n,0,...E.boutons.splice(i,1));grille();g.children[n].focus();garderTout()};
+ x.onpointerdown=e=>tirer(e,x,b);return x}),
+ el('button',{className:'b plus',title:'Ajouter un bouton',onclick:ajouter},el('span',{textContent:'+'}),el('em',{textContent:'Ajouter'})))};
+const tirer=(e,x,b)=>{if(e.button)return;const x0=e.clientX,y0=e.clientY;let f=null;
+ const bouge=m=>{if(!f){if(Math.hypot(m.clientX-x0,m.clientY-y0)<7)return;f=x.querySelector('span').cloneNode(true);Object.assign(f.style,{position:'fixed',width:x.offsetWidth+'px',height:x.offsetWidth+'px',borderRadius:'18px',overflow:'hidden',pointerEvents:'none',zIndex:9,boxShadow:'0 12px 26px #000a'});f.firstChild.style.width='100%';document.body.append(f)}
+  f.style.left=m.clientX-x.offsetWidth/2+'px';f.style.top=m.clientY-x.offsetWidth/2+'px';
+  const c=document.elementFromPoint(m.clientX,m.clientY)?.closest('.b[data-id]');if(c&&c.dataset.id!==b.id){const i=E.boutons.findIndex(q=>q.id===b.id),n=E.boutons.findIndex(q=>q.id===c.dataset.id);if(i>=0&&n>=0){E.boutons.splice(n,0,...E.boutons.splice(i,1));grille()}}
+  document.querySelector(`.b[data-id="${CSS.escape(b.id)}"]`)?.classList.add('tire')};
+ const fin=()=>{removeEventListener('pointermove',bouge);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);if(f){f.remove();sel=b.id;dessiner();garderTout()}};
+ addEventListener('pointermove',bouge);addEventListener('pointerup',fin);addEventListener('pointercancel',fin)};
+
+const enPNG=async(src,plein)=>{const i=new Image();i.src=src;await i.decode();const c=el('canvas',{width:192,height:192}),x=c.getContext('2d');x.imageSmoothingQuality='high';
+ if(plein){const k=Math.max(192/i.width,192/i.height),l=i.width*k,h=i.height*k;x.drawImage(i,(192-l)/2,(192-h)/2,l,h)}else x.drawImage(i,42,42,108,108);
+ return new Promise(r=>c.toBlob(r,'image/png'))};
+const svgDe=q=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="216" height="216" color="${q.c}">${q.s}</svg>`;
+const mettreIcone=async(b,src,plein)=>{try{b.icone=(await api('icone',await enPNG(src,plein))).icone;dessiner();garderTout()}catch(x){avis('Cette image ne peut pas être utilisée.')}};
+const nouvelId=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(v=>v.toString(16).padStart(2,'0')).join('');
+async function ajouter(){const b={id:nouvelId(),nom:'Nouveau',icone:'defaut-bureau',fond:'#1E2128',action:{type:'site',valeur:'https://www.google.com'}};
+ try{b.icone=(await api('icone',await enPNG('data:image/svg+xml,'+encodeURIComponent(svgDe(BIB.find(q=>q.n==='Site')))))).icone}catch{}
+ E.boutons.push(b);sel=b.id;dessiner();garderTout();$('nom').select()}
+
+const fiche=()=>{const f=$('fiche'),b=choisi();if(!b){f.replaceChildren(el('h2',{textContent:'Choisis un bouton'}),el('p',{textContent:"Touche un bouton sur le téléphone pour le modifier, glisse-le pour le déplacer. Les changements arrivent tout de suite sur l'iPhone."}));return}
+ const ap=el('div',{className:'gros'},el('img',{src:img(b.icone),alt:''}));ap.style.background=b.fond;
+ const h=el('h2',{textContent:b.nom});
+ const nom=el('input',{type:'text',id:'nom',value:b.nom,maxLength:24});nom.oninput=()=>{b.nom=nom.value;h.textContent=b.nom;grille();garderTout()};
+ const typ=el('select',{id:'typ'},...Object.entries(TYPES).map(([v,t])=>el('option',{value:v,textContent:t,selected:v===b.action.type})));
+ typ.onchange=()=>{b.action={type:typ.value,valeur:''};fiche();if(!['site','programme','raccourci'].includes(typ.value))garderTout()};
+ const d=el('div');detail(b,d);
+ const re=el('input',{type:'search',placeholder:'Chercher : Spotify, musique, manette…','aria-label':'Chercher une icône',value:filtre}),bi=el('div',{id:'biblio'});
+ const lister=()=>{filtre=re.value;bi.replaceChildren(...BIB.filter(q=>q.n.toLowerCase().includes(filtre.toLowerCase())).map(q=>{const x=el('button',{title:q.n,'aria-label':q.n,innerHTML:svgDe(q)});x.onclick=()=>mettreIcone(b,'data:image/svg+xml,'+encodeURIComponent(svgDe(q)));return x}))};re.oninput=lister;lister();
+ const fi=el('input',{type:'file',accept:'image/*',hidden:true});fi.onchange=()=>{if(fi.files[0]){const u=URL.createObjectURL(fi.files[0]);mettreIcone(b,u,true).then(()=>URL.revokeObjectURL(u))}};
+ const co=el('div',{className:'coul'},...FONDS.map(c=>{const x=el('button',{'aria-label':'Couleur '+c,'aria-pressed':c===b.fond,onclick:()=>{b.fond=c;dessiner();garderTout()}});x.style.background=c;return x}));
+ const cl=el('input',{type:'color',value:b.fond,'aria-label':'Autre couleur'});cl.onchange=()=>{b.fond=cl.value.toUpperCase();dessiner();garderTout()};co.append(cl);
+ const tel=['alimentation','cinema','pointeur','ordinateur'].includes(b.action.type);
+ const test=el('button',{textContent:'Tester sur ce PC',disabled:tel,title:tel?"S'essaie depuis le téléphone":''});test.onclick=async()=>{try{await api('tester',b)}catch(x){avis(x.message)}};
+ f.replaceChildren(el('div',{className:'tete'},ap,h),el('div',{},el('label',{htmlFor:'nom',textContent:'Nom'}),nom),el('div',{},el('label',{htmlFor:'typ',textContent:'Quand on appuie'}),typ,d),
+  el('fieldset',{},el('legend',{textContent:'Icône'}),el('div',{className:'ligne'},re,el('button',{textContent:'Choisir une image…',onclick:()=>fi.click()}),fi),bi),
+  el('fieldset',{},el('legend',{textContent:'Couleur du fond'}),co),el('p',{className:'err',id:'ferr',role:'alert'}),
+  el('div',{className:'pied'},test,el('button',{textContent:'Dupliquer',onclick:()=>{const c=structuredClone(b);c.id=nouvelId();E.boutons.splice(E.boutons.indexOf(b)+1,0,c);sel=c.id;dessiner();garderTout()}}),
+   el('button',{className:'danger',textContent:'Supprimer',disabled:E.boutons.length<2,onclick:()=>{const av=[...E.boutons];E.boutons=E.boutons.filter(q=>q!==b);sel=null;dessiner();garderTout();avis(`« ${b.nom} » est supprimé.`,'Annuler',()=>{E.boutons=av;sel=b.id;dessiner();garderTout()})}})));
+ re.style.flex='1 1 200px'; re.style.width='auto'};
+
+const detail=(b,d)=>{const t=b.action.type,val=(p,l)=>{const i=el('input',{type:'text',value:b.action.valeur||'',placeholder:p,'aria-label':l,spellcheck:false});i.oninput=()=>{b.action.valeur=i.value;garderTout()};return i};d.style.marginTop='10px';
+ if(t==='site'){const i=val('https://…','Adresse du site'),l=el('div',{className:'ligne'},i);
+  if(/jellyfin/i.test(b.nom)||/8096/.test(b.action.valeur))l.append(el('button',{textContent:'Trouver mon Jellyfin',onclick:async e=>{e.target.disabled=true;const r=await api('jellyfin').catch(()=>[]);e.target.disabled=false;if(!r.length)return avis('Aucun serveur Jellyfin trouvé sur le réseau.');b.action.valeur=i.value=r[0].adresse;garderTout();avis(`Jellyfin trouvé : ${r[0].nom}`)}}));
+  d.append(l,el('p',{className:'aide',textContent:"S'ouvre dans ton navigateur habituel. S'il est déjà affiché, la télécommande y revient au lieu d'ouvrir un autre onglet."}))}
+ else if(t==='programme'){const i=val('Choisis dans la liste, ou colle un chemin .exe','Programme'),re=el('input',{type:'search',placeholder:'Chercher un programme installé','aria-label':'Chercher un programme'}),li=el('div',{id:'progs'});
+  const lister=()=>li.replaceChildren(...(progs||[]).filter(p=>p.nom.toLowerCase().includes(re.value.toLowerCase())).slice(0,80).map(p=>el('button',{textContent:p.nom,'aria-pressed':p.valeur===b.action.valeur,onclick:()=>{b.action.valeur=p.valeur;if(b.nom==='Nouveau')b.nom=p.nom.slice(0,24);dessiner();garderTout()}})));
+  re.oninput=lister;const ar=el('input',{type:'text',value:b.action.args||'',placeholder:'Options de lancement (facultatif)','aria-label':'Options de lancement'});ar.oninput=()=>{b.action.args=ar.value;garderTout()};
+  d.append(re,li,el('div',{className:'ligne',style:'margin-top:8px'},i,ar));if(progs)lister();else{li.append(el('p',{className:'aide',style:'padding:0 12px 6px',textContent:'Lecture des programmes installés…'}));api('programmes').then(p=>{progs=p;lister()}).catch(()=>li.replaceChildren())}}
+ else if(t==='raccourci'){const i=val('ctrl+maj+echap','Touches'),cap=el('button',{textContent:'Enregistrer les touches'});
+  const N={Enter:'entree',Backspace:'retour',Escape:'echap',Tab:'tab',' ':'espace',Delete:'suppr',Insert:'inser',ArrowLeft:'gauche',ArrowUp:'haut',ArrowRight:'droite',ArrowDown:'bas',Home:'debut',End:'fin',PageUp:'pageprec',PageDown:'pagesuiv'};
+  cap.onclick=()=>{cap.textContent='Appuie sur les touches…';const k=e=>{e.preventDefault();e.stopPropagation();if(['Control','Alt','Shift','Meta','AltGraph'].includes(e.key))return;const m=[];if(e.ctrlKey)m.push('ctrl');if(e.altKey)m.push('alt');if(e.shiftKey)m.push('maj');if(e.metaKey)m.push('win');const c=/^Key[A-Z]$/.test(e.code)&&/^[a-z]$/i.test(e.key)?e.key.toLowerCase():/^F\d+$/.test(e.key)?e.key.toLowerCase():N[e.key]||e.key.toLowerCase();b.action.valeur=i.value=[...m,c].join('+');fin();garderTout()},fin=()=>{removeEventListener('keydown',k,true);cap.textContent='Enregistrer les touches'};addEventListener('keydown',k,true);cap.onblur=fin};
+  d.append(el('div',{className:'ligne'},i,cap),el('p',{className:'aide',textContent:'Touches séparées par « + » : ctrl, maj, alt, win, echap, entree, espace, f1 à f12, gauche, lecture, suivant, muet…'}))}
+ else d.append(el('p',{className:'aide',textContent:AIDES[t]||''}))};
+
+const dessiner=()=>{grille();fiche()};
+const garde=()=>{$('garder').replaceChildren(...(E.garder||[]).map(g=>el('button',{textContent:g+'  ×',title:'Ne plus garder',onclick:()=>changerGarder(E.garder.filter(x=>x!==g))})));if(!(E.garder||[]).length)$('garder').append(el('span',{className:'aide',textContent:'Aucune pour le moment.'}))};
+const reg=async d=>{try{await api('reglages',d)}catch(x){avis(x.message);lire()}};
+const changerGarder=l=>{E.garder=l;garde();reg({garder:l})};
+const etat=()=>{const n=E.telephones;$('etat').className=n?'oui':'';$('etat').lastElementChild.textContent=n?(n>1?n+' téléphones connectés':'iPhone connecté'):'Aucun téléphone connecté';$('pcn').textContent=E.nom;$('code').textContent=(E.code||'').replace(/(...)/,'$1 ');$('adr').textContent=E.adresses?.length?`Adresse de ce PC : ${E.adresses.join(', ')}`:'Ce PC n\'est relié à aucun réseau.';
+ $('demar').checked=E.demarrage;garde();$('ecr').replaceChildren(...E.ecrans.map(x=>el('option',{value:x.id,selected:x.id===E.ecran,textContent:`${x.nom} (${x.l} × ${x.h})${x.principal?', principal':''}`})))};
+const lire=async()=>{E=await api('etat');etat();dessiner()};
+const onglet=o=>{for(const s of['boutons','relier','reglages'])$(s).hidden=s!==o;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.o===o);if(o==='relier')$('qr').src=`/api/qr.png?j=${encodeURIComponent(J)}&t=${Date.now()}`};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>onglet(b.dataset.o);
+$('demar').onchange=e=>reg({demarrage:e.target.checked});$('ecr').onchange=e=>reg({ecran:e.target.value});
+$('agarder').onclick=()=>{const v=$('ngarder').value.trim();if(v&&!E.garder.includes(v)){changerGarder([...E.garder,v]);$('ngarder').value=''}};
+$('defaut').onclick=async()=>{const av=E.boutons;E.boutons=(await api('defaut',{})).boutons;sel=null;dessiner();avis("Les boutons d'origine sont revenus.",'Annuler',()=>{E.boutons=av;dessiner();garderTout()})};
+$('ncle').onclick=async()=>{await api('nouvelle-cle',{});avis('Il faudra rescanner le QR code sur chaque téléphone.');lire()};
+let dernier=-1;
+setInterval(async()=>{try{const n=await api('etat');const t=n.telephones;E.telephones=t;E.code=n.code;E.adresses=n.adresses;const l=$('etat');if(l.dataset.v!==t+n.code){l.dataset.v=t+n.code;E.garder=n.garder;E.ecran=n.ecran;E.ecrans=n.ecrans;etat()}if(dernier===0&&t>0&&!$('relier').hidden){onglet('boutons');avis('iPhone relié.')}dernier=t}catch{$('etat').className='';$('etat').lastElementChild.textContent='Programme arrêté'}},2000);
+lire().then(()=>onglet(E.telephones?'boutons':location.hash.slice(1)||'relier')).catch(x=>document.body.textContent=x.message);
+}
+</script></body></html>

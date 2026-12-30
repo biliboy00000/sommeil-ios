@@ -1,0 +1,102 @@
+# Télécommande : app iPhone (SwiftUI) + programme Windows (Go).
+# Les deux fichiers à installer sont dans les « artifacts » de chaque compilation.
+name: Télécommande PC
+
+on:
+  push:
+    branches: [main, claude/telecommande-pc]
+    paths: ['TelecommandePC/**', '.github/workflows/telecommande-pc.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telecommande-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pc:
+    name: Programme Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: TelecommandePC/pc}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: TelecommandePC/pc/go.mod, cache-dependency-path: TelecommandePC/pc/go.sum}
+      - name: Fabriquer TelecommandePC.exe
+        shell: bash
+        run: |
+          go run github.com/tc-hib/go-winres@v0.3.3 make --in winres.json --arch amd64
+          go build -trimpath -ldflags "-H windowsgui -s -w" -o TelecommandePC.exe .
+      - uses: actions/upload-artifact@v4
+        with: {name: TelecommandePC-exe, path: TelecommandePC/pc/TelecommandePC.exe}
+      - name: Essais sur un vrai Windows
+        run: go test -v -count=1 .
+      - name: Lancer le programme comme le ferait Adam
+        shell: pwsh
+        run: |
+          $p = Start-Process .\TelecommandePC.exe -PassThru
+          Start-Sleep 8
+          if ($p.HasExited) { Get-Content "$env:APPDATA\TelecommandePC\journal.txt"; throw "le programme s'est arrêté" }
+          Get-Content "$env:APPDATA\TelecommandePC\journal.txt"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$env:RUNNER_TEMP\programme.png")
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-windows
+          path: |
+            ${{ runner.temp }}/*.jpg
+            ${{ runner.temp }}/programme.png
+
+  app:
+    name: App iPhone
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: {run: {working-directory: TelecommandePC/ios}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: TelecommandePC/pc/go.mod, cache: false}
+      - run: brew install xcodegen && xcodegen generate
+      - name: Compiler pour iPhone (non signé, Sideloadly signera)
+        run: |
+          xcodebuild -project Telecommande.xcodeproj -scheme Telecommande -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath /tmp/b CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/b.log 2>&1 || { grep -E "error:" /tmp/b.log | sort -u | head -60; tail -20 /tmp/b.log; exit 1; }
+          grep -E " warning:" /tmp/b.log | sort -u | head -30 || true
+          mkdir -p Payload && cp -R /tmp/b/Build/Products/Release-iphoneos/Telecommande.app Payload/
+          plutil -p Payload/Telecommande.app/Info.plist | grep -E "Identifier|Bonjour|Usage|MinimumOS"
+          zip -qry Telecommande.ipa Payload && ls -lh Telecommande.ipa
+      - uses: actions/upload-artifact@v4
+        with: {name: Telecommande-ipa, path: TelecommandePC/ios/Telecommande.ipa}
+      - name: Essais et captures dans le simulateur, reliés au programme PC simulé
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=[x for r in json.load(sys.stdin)['devices'].values() for x in r if x['name'].startswith('iPhone')]; p=[x for x in d if x['name'].endswith(' Pro')] or d; print(p[-1]['udid'])")
+          xcrun simctl boot $SIM; xcrun simctl bootstatus $SIM > /dev/null
+          xcodebuild -project Telecommande.xcodeproj -scheme Telecommande -destination "id=$SIM" -derivedDataPath /tmp/s test > /tmp/s.log 2>&1 || { grep -E "error:|failed" /tmp/s.log | sort -u | head -40; exit 1; }
+          grep -E "Executed|Test Case.*passed" /tmp/s.log | sort -u
+          (cd ../pc && go build -o /tmp/simu .)
+          TELECOMMANDE_DOSSIER=/tmp/simud /tmp/simu -console > /tmp/simu.log 2>&1 &
+          sleep 3
+          LIEN=$(sed -n 's/^lien: //p' /tmp/simu.log)
+          LIEN=$(python3 -c "import sys,urllib.parse as u; l=u.urlsplit(sys.argv[1]); q=dict(u.parse_qsl(l.query)); q['h']='127.0.0.1'; q['nom']='PC-Salon'; print('telecommandepc://relier?'+u.urlencode(q))" "$LIEN")
+          APP=/tmp/s/Build/Products/Debug-iphonesimulator/Telecommande.app
+          xcrun simctl install $SIM $APP
+          mkdir -p /tmp/cap
+          xcrun simctl launch $SIM com.telecommandepc.app; sleep 5; xcrun simctl io $SIM screenshot /tmp/cap/0-relier.png
+          for P in accueil alimentation cinema pointeur ordinateur reglages; do
+            xcrun simctl terminate $SIM com.telecommandepc.app || true
+            xcrun simctl launch $SIM com.telecommandepc.app -lien "$LIEN" -page $P
+            sleep 9; xcrun simctl io $SIM screenshot /tmp/cap/$P.png
+          done
+          cat /tmp/simu.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: captures-iphone, path: /tmp/cap}

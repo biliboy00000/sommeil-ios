@@ -1,0 +1,4 @@
+ios/*.xcodeproj
+ios/Info.plist
+pc/*.syso
+pc/*.exe
