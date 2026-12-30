@@ -16,7 +16,6 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	_ "embed"
 	"encoding/json"
 
 	"fyne.io/systray"
@@ -709,9 +708,6 @@ func fatal(m string) {
 	pMessageBox.Call(0, uintptr(unsafe.Pointer(c)), uintptr(unsafe.Pointer(t)), 0x10)
 	os.Exit(1)
 }
-
-//go:embed app.ico
-var iconeApp []byte
 
 func barreDesTaches(ouvrir func()) {
 	systray.Run(func() {

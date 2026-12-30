@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Télécommande PC</title>
+<html lang="fr" translate="no"><head><meta charset="utf-8"><title>Télécommande PC</title><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--fond:light-dark(#E9E6DF,#12191F);--carte:light-dark(#FBFAF7,#1B252D);--encre:light-dark(#16222B,#EEF1F1);--doux:light-dark(#56636C,#9DABB4);--trait:light-dark(#D3CEC3,#2F3D47);--champ:light-dark(#fff,#111920);--fort:light-dark(#1F5F78,#8FD6E8);--surfort:light-dark(#fff,#0E1A21);--rouge:light-dark(#C4262C,#FF7A7C)}
@@ -172,6 +172,7 @@ $('demar').onchange=e=>reg({demarrage:e.target.checked});$('ecr').onchange=e=>re
 $('agarder').onclick=()=>{const v=$('ngarder').value.trim();if(v&&!E.garder.includes(v)){changerGarder([...E.garder,v]);$('ngarder').value=''}};
 $('defaut').onclick=async()=>{const av=E.boutons;E.boutons=(await api('defaut',{})).boutons;sel=null;dessiner();avis("Les boutons d'origine sont revenus.",'Annuler',()=>{E.boutons=av;dessiner();garderTout()})};
 $('ncle').onclick=async()=>{await api('nouvelle-cle',{});avis('Il faudra rescanner le QR code sur chaque téléphone.');lire()};
+document.head.append(el('link',{rel:'icon',href:'/app.ico?j='+encodeURIComponent(J)}));
 let dernier=-1;
 setInterval(async()=>{try{const n=await api('etat');const t=n.telephones;E.telephones=t;E.code=n.code;E.adresses=n.adresses;const l=$('etat');if(l.dataset.v!==t+n.code){l.dataset.v=t+n.code;E.garder=n.garder;E.ecran=n.ecran;E.ecrans=n.ecrans;etat()}if(dernier===0&&t>0&&!$('relier').hidden){onglet('boutons');avis('iPhone relié.')}dernier=t}catch{$('etat').className='';$('etat').lastElementChild.textContent='Programme arrêté'}},2000);
 lire().then(()=>onglet(E.telephones?'boutons':location.hash.slice(1)||'relier')).catch(x=>document.body.textContent=x.message);

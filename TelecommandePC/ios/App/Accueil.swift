@@ -392,7 +392,7 @@ struct Reglages: View {
                 if liaison.ecrans.count > 1 {
                     Section("Écran piloté") {
                         Picker("Écran", selection: Binding(get: { liaison.ecran }, set: { liaison.envoyer(["t": "choisir_ecran", "id": $0]) })) {
-                            ForEach(liaison.ecrans) { Text("\($0.nom)  \($0.l) × \($0.h)").tag($0.id) }
+                            ForEach(liaison.ecrans) { Text(verbatim: "\($0.nom)  \($0.l) × \($0.h)").tag($0.id) }
                         }
                         .pickerStyle(.inline).labelsHidden()
                     }

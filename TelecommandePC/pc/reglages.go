@@ -16,6 +16,9 @@ import (
 	"rsc.io/qr"
 )
 
+//go:embed app.ico
+var iconeApp []byte
+
 //go:embed editeur.html
 var pageBrute []byte
 
@@ -43,6 +46,10 @@ func (r *Reglages) routes() http.Handler {
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(pageEditeur)
+	})
+	mux.HandleFunc("GET /app.ico", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/x-icon")
+		w.Write(iconeApp)
 	})
 	mux.HandleFunc("GET /api/etat", func(w http.ResponseWriter, _ *http.Request) {
 		c := r.s.mag.Lire()
