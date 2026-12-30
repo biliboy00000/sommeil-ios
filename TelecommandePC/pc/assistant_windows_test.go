@@ -122,6 +122,21 @@ func TestFenetresProtegees(t *testing.T) {
 			}
 		}
 		t.Log(nom, ":", im.Bounds().Dx(), "x", im.Bounds().Dy(), ",", len(couleurs), "couleurs")
+		// Aperçu en texte, pour comprendre un échec en lisant le journal.
+		plan := "\n"
+		for y := 0; y+16 <= im.Bounds().Dy(); y += 16 {
+			for x := 0; x+8 <= im.Bounds().Dx(); x += 8 {
+				n := 0
+				for j := 0; j < 16; j += 3 {
+					for i := 0; i < 8; i += 2 {
+						n += int(color.GrayModel.Convert(im.At(x+i, y+j)).(color.Gray).Y)
+					}
+				}
+				plan += string(" .:-=+*#%@"[min(9, n/24/26)])
+			}
+			plan += "\n"
+		}
+		t.Log(plan)
 		if len(couleurs) < 30 {
 			t.Error(nom, ": image vide")
 		}
@@ -181,6 +196,11 @@ Start-Process powershell.exe -WorkingDirectory $env:PUBLIC -Credential (New-Obje
 		}
 	}
 	if !ok {
+		photo("toujours-la")
+		envoyer(msg{"t": "touche", "k": []string{"alt", "y"}})
+		time.Sleep(2 * time.Second)
+		_, err := os.Stat(preuve)
+		t.Log("au clavier :", err == nil)
 		t.Error("la demande n'a pas été acceptée")
 	}
 	photo("apres-demande")

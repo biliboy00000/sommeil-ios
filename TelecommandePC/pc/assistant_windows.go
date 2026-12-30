@@ -111,6 +111,7 @@ func nouveauBureauActif() bureauActif {
 						pCloseDesktop.Call(tenu)
 					}
 					tenu, nom = h, n
+					log.Println("bureau suivi :", n)
 				}
 			}
 			f()

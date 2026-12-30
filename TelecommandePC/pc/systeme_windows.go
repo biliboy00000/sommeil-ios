@@ -154,7 +154,9 @@ type entreeClavier struct {
 }
 
 func envoyerSouris(l ...entreeSouris) {
-	pSendInput.Call(uintptr(len(l)), uintptr(unsafe.Pointer(&l[0])), unsafe.Sizeof(l[0]))
+	if n, _, err := pSendInput.Call(uintptr(len(l)), uintptr(unsafe.Pointer(&l[0])), unsafe.Sizeof(l[0])); n == 0 {
+		log.Println("souris refusée :", err)
+	}
 }
 
 func envoyerClavier(l []entreeClavier) {
