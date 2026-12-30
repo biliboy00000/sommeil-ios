@@ -37,12 +37,14 @@ seul rond au centre suffit à chaque ouverture. Si le curseur se décale, vise l
 
 ## Bon à savoir
 
-- **Session verrouillée.** Windows interdit d'afficher et de piloter l'écran de connexion. Pour reprendre la main
-  après une veille : Paramètres › Comptes › Options de connexion › « Exiger une connexion » › **Jamais**.
+- **Demandes « Oui / Non » de Windows, apps en administrateur, écran de connexion.** Windows interdit aux programmes
+  ordinaires d'y toucher. Dans **Réglages**, active **Répondre aux demandes de Windows depuis l'iPhone**, puis réponds
+  « Oui » une dernière fois avec la souris. Le programme s'installe dans `C:\Program Files\TelecommandePC` avec un service
+  Windows, et s'autorise dans le pare-feu pour les réseaux privés. Tout téléphone relié peut alors accepter ces demandes :
+  ne relie que le tien. Pour l'enlever, touche **Désactiver** au même endroit.
 - **Réveiller le PC.** Le bouton envoie un signal de réveil, mais beaucoup de cartes Wi-Fi l'ignorent. Un câble
   Ethernet et l'option « Wake on LAN » du BIOS le rendent bien plus fiable. PC éteint, il faut le bouton du PC.
 - **Netflix.** Sa vidéo peut apparaître noire sur le téléphone (protection anticopie). Elle reste normale sur l'écran.
-- **Programmes lancés en administrateur.** Windows empêche la télécommande de cliquer dans leurs fenêtres.
 - **Silencieux et Turbo.** Ces boutons envoient à G-Helper ses propres raccourcis (Ctrl+Maj+Alt+F16 et F18). Il doit
   être lancé sur le PC.
 - **Mode cinéma.** Il ferme les fenêtres comme le ferait la croix. Une app avec un travail non enregistré pose sa
