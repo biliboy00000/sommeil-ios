@@ -32,6 +32,8 @@ const (
 	propTexteDispo   = 30040
 	propValeurDispo  = 30043
 	propLectureSeule = 30046
+	propEditionDispo = 30149
+	typeGroupe       = 50026
 	typeListeEdition = 50003
 	typeEdition      = 50004
 	typeDocument     = 50030
@@ -53,10 +55,11 @@ type variant struct {
 
 type uia struct {
 	demandes chan chan Focus
+	essai    chan func(*objetCOM) // pour les essais
 }
 
 func nouvelUIA() *uia {
-	u := &uia{demandes: make(chan chan Focus)}
+	u := &uia{demandes: make(chan chan Focus), essai: make(chan func(*objetCOM))}
 	go u.boucle()
 	return u
 }
@@ -70,8 +73,13 @@ func (u *uia) boucle() {
 		log.Printf("UI Automation indisponible : %x", r)
 		a = nil
 	}
-	for d := range u.demandes {
-		d <- lireFocus(a)
+	for {
+		select {
+		case d := <-u.demandes:
+			d <- lireFocus(a)
+		case f := <-u.essai:
+			f(a)
+		}
 	}
 }
 
@@ -112,6 +120,8 @@ func lireFocus(a *objetCOM) Focus {
 				f.Saisie = !lecture // une page web est un document en lecture seule
 			case typ == typeDocument:
 				f.Saisie = el.booleen(propTexteDispo)
+			case typ == typeGroupe: // zone modifiable d'une page web (éditeurs riches)
+				f.Saisie = valeur && !lecture || el.booleen(propEditionDispo)
 			case classe == "TermControl":
 				f.Saisie = true
 			}

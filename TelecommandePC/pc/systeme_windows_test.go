@@ -1,12 +1,14 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows/registry"
 )
@@ -164,6 +166,21 @@ func TestNavigateur(t *testing.T) {
 			t.Log(q.nom, string(b))
 			if strings.Contains(string(b), `"actif":true`) != q.oui {
 				t.Errorf("%s : %s focus=%+v", q.nom, b, p.Focus())
+				rep := make(chan string, 1)
+				p.accesUIA.essai <- func(a *objetCOM) {
+					var el *objetCOM
+					a.appel(8, uintptr(unsafe.Pointer(&el)))
+					s := ""
+					for id := uintptr(30000); id < 30170; id++ {
+						if v := el.lire(id); v.VT == 11 && uint16(v.V) != 0 || v.VT == 3 && v.V != 0 {
+							s += fmt.Sprintf(" %d=%d", id, int32(v.V))
+						} else if v.VT == 8 {
+							s += fmt.Sprintf(" %d=%q", id, el.chaine(id))
+						}
+					}
+					rep <- s
+				}
+				t.Log(<-rep)
 			}
 		case <-time.After(8 * time.Second):
 			t.Error(q.nom, "sans réponse")
