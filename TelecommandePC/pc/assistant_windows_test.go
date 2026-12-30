@@ -1,9 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"image/color"
+	"image/jpeg"
 	"net/http"
 	"os"
 	"os/exec"
@@ -107,6 +110,21 @@ func TestFenetresProtegees(t *testing.T) {
 			t.Errorf("%s : pas d'image (%v) %.80s", nom, err, b)
 			return
 		}
+		im, err := jpeg.Decode(bytes.NewReader(b[9:]))
+		if err != nil {
+			t.Error(nom, err)
+			return
+		}
+		couleurs := map[color.Color]bool{}
+		for y := im.Bounds().Min.Y; y < im.Bounds().Max.Y; y += 3 {
+			for x := im.Bounds().Min.X; x < im.Bounds().Max.X; x += 3 {
+				couleurs[im.At(x, y)] = true
+			}
+		}
+		t.Log(nom, ":", im.Bounds().Dx(), "x", im.Bounds().Dy(), ",", len(couleurs), "couleurs")
+		if len(couleurs) < 30 {
+			t.Error(nom, ": image vide")
+		}
 		_ = os.WriteFile(filepath.Join(os.Getenv("RUNNER_TEMP"), nom+".jpg"), b[9:], 0o600)
 	}
 
@@ -123,11 +141,20 @@ func TestFenetresProtegees(t *testing.T) {
 	// Demande « Oui / Non » de l'administrateur, lancée par un programme ordinaire
 	preuve := filepath.Join(os.Getenv("PUBLIC"), "oui.txt")
 	script := filepath.Join(os.Getenv("PUBLIC"), "demande.ps1")
-	_ = os.WriteFile(script, []byte(`whoami /groups | Out-File "$env:PUBLIC\droits.txt"; Start-Process cmd.exe -ArgumentList '/c echo oui> "`+preuve+`"' -Verb RunAs`), 0o644)
-	dire("schtasks", "/create", "/f", "/tn", "demande", "/sc", "once", "/st", "00:00", "/rl", "LIMITED", "/it", "/tr", `powershell -NoProfile -ExecutionPolicy Bypass -File "`+script+`"`)
-	dire("schtasks", "/run", "/tn", "demande")
+	// Le compte de GitHub est déjà administrateur complet : on en crée un comme celui d'un PC ordinaire.
+	mdp := "Aa1!" + alea(12)
+	_ = os.WriteFile(script, []byte(`whoami /groups | Out-File "$env:PUBLIC\droits.txt"
+Start-Process cmd.exe -ArgumentList '/c echo oui> "`+preuve+`"' -Verb RunAs`), 0o644)
+	creer := exec.Command("powershell", "-NoProfile", "-Command", `$ErrorActionPreference='Stop'; $m = ConvertTo-SecureString $env:MDP -AsPlainText -Force
+New-LocalUser essai -Password $m | Out-Null; Add-LocalGroupMember -SID S-1-5-32-544 -Member essai
+Start-Process powershell.exe -WorkingDirectory $env:PUBLIC -Credential (New-Object PSCredential "$env:COMPUTERNAME\essai", $m) -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "`+script+`"'`)
+	creer.Env = append(os.Environ(), "MDP="+mdp)
+	if b, err := creer.CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, b)
+	}
+	defer dire("net", "user", "essai", "/delete")
 	protege := false
-	for i := 0; i < 40 && !protege; i++ {
+	for i := 0; i < 80 && !protege; i++ {
 		time.Sleep(250 * time.Millisecond)
 		protege = p.Verrouille()
 	}
@@ -138,9 +165,21 @@ func TestFenetresProtegees(t *testing.T) {
 	if _, err := os.Stat(preuve); err == nil {
 		t.Error("accepté tout seul : l'essai ne prouve rien")
 	}
-	envoyer(msg{"t": "touche", "k": []string{"alt", "y"}})
-	time.Sleep(3 * time.Second)
-	if _, err := os.Stat(preuve); err != nil {
+	if !protege {
+		t.Fatal("la demande de Windows ne s'est pas affichée")
+	}
+	// « Oui » est en bas à gauche de la fenêtre, au centre de l'écran : on touche en descendant.
+	ok := false
+	for y := e.H / 2; y < e.H-60 && !ok; y += 16 {
+		envoyer(msg{"t": "clic", "b": "gauche", "x": float64(e.L/2-110) / float64(e.L), "y": float64(y) / float64(e.H)})
+		time.Sleep(350 * time.Millisecond)
+		_, err := os.Stat(preuve)
+		ok = err == nil
+		if ok {
+			t.Log("« Oui » touché en", e.L/2-110, y, "sur", e.L, e.H)
+		}
+	}
+	if !ok {
 		t.Error("la demande n'a pas été acceptée")
 	}
 	photo("apres-demande")
