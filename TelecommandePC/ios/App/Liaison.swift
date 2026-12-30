@@ -120,8 +120,8 @@ final class Verificateur: NSObject, URLSessionDelegate {
         (p.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options)?.version = .v4
         let c = NWConnection(to: e, using: p)
         return await withCheckedContinuation { suite in
-            var fini = false
-            func rendre(_ v: (String, Int)?) {
+            nonisolated(unsafe) var fini = false // tout se passe sur la file principale
+            @Sendable func rendre(_ v: (String, Int)?) {
                 guard !fini else { return }
                 fini = true
                 c.cancel()

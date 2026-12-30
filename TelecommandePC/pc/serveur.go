@@ -580,6 +580,9 @@ func (s *Serveur) ecran(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
+	log.Println("image de l'écran demandée", r.RemoteAddr)
+	envoyees := 0
+	defer func() { log.Println("image de l'écran fermée,", envoyees, "images") }()
 	var cap Capture
 	var derniere uint64
 	var derniereVue vue
@@ -669,6 +672,7 @@ func (s *Serveur) ecran(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
+		envoyees++
 		if reste := 33*time.Millisecond - time.Since(debut); reste > 0 {
 			time.Sleep(reste)
 		}

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Blocs relevés sur de vrais PC : allumé (43 octets) et éteint (41 octets).
+// Blocs écrits d'après le format connu : allumé (deux octets de plus) et éteint.
 const nuitOui = "434201000a0201002a06e6d5b8ab062a2b0e1543420100" + "1000" + "d00a02c614b8ac9ce4e6b2e7ec0100000000"
 const nuitNon = "434201000a0201002a06e7d5b8ab062a2b0e1343420100" + "d00a02c614b8ac9ce4e6b2e7ec0100000000"
 

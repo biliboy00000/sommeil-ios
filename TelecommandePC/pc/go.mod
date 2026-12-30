@@ -12,6 +12,6 @@ require (
 
 require (
 	github.com/godbus/dbus/v5 v5.1.0 // indirect
-	github.com/miekg/dns v1.1.43 // indirect
-	golang.org/x/net v0.0.0-20210423184538-5f58ad60dda6 // indirect
+	github.com/miekg/dns v1.1.74 // indirect
+	golang.org/x/net v0.65.0 // indirect
 )
