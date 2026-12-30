@@ -24,7 +24,7 @@ import (
 const version = 1
 
 // compilation augmente à chaque version livrée : une version plus récente remplace celle qui tourne.
-const compilation = 2
+const compilation = 3
 
 type Serveur struct {
 	mag   *Magasin

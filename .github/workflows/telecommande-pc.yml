@@ -56,6 +56,11 @@ jobs:
           if ($q.HasExited) { throw "la nouvelle version n'a pas pris la place" }
           "Remplacement de l'ancienne version : bon"
           Stop-Process $q
+      - name: Fenêtres protégées, avec le vrai service
+        env: {ESSAI_SERVICE: '1'}
+        run: |
+          git checkout serveur.go
+          go test -v -count=1 -run TestFenetresProtegees .
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -64,6 +64,9 @@ type Systeme interface {
 	AuDemarrage() bool
 	ReglerAuDemarrage(oui bool) error
 	OuvrirReglages(u string)
+	Protection() string // agir sur les fenêtres protégées : "", "installee" ou "active"
+	InstallerProtection() error
+	RetirerProtection() error
 	ConfigGHelper() (lance bool, config []byte)
 }
 

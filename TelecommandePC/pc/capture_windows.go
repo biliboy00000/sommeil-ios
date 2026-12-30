@@ -78,6 +78,14 @@ func (s *surfaceGDI) preparer(l, h int) error {
 }
 
 func (p *pc) Capturer(c *Capture, x, y, l, h int) error {
+	if p.relais.lien() != nil && p.Verrouille() { // demande de Windows ou écran de connexion
+		var r Capture
+		if err := p.relais.appel("Capturer", Zone{x, y, l, h}, &r); err != nil {
+			return err
+		}
+		*c = r
+		return nil
+	}
 	p.capture.Lock()
 	defer p.capture.Unlock()
 	runtime.LockOSThread()

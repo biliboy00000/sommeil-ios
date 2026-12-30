@@ -163,4 +163,12 @@ func fatal(m string) {
 
 func remplacerAncien() {}
 
+func modeSpecial(string, int) bool { return false }
+func passerParInstallation() bool  { return false }
+func serviceAilleurs() bool        { return false }
+
+func (s *simu) Protection() string         { return "" }
+func (s *simu) InstallerProtection() error { return errPasGere }
+func (s *simu) RetirerProtection() error   { return errPasGere }
+
 func barreDesTaches(func()) { select {} }

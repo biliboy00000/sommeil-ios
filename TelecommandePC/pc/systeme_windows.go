@@ -70,13 +70,14 @@ type pc struct {
 	cible    *cible
 	muProg   sync.Mutex
 	progs    []Programme
+	relais   relais
 }
 
 func nouveauSysteme() Systeme {
 	// Sans cela, Windows donne de fausses coordonnées quand l'affichage est agrandi (125 %, 150 %…).
 	perMonitorV2 := ^uintptr(3)
 	pSetDpiContext.Call(perMonitorV2)
-	return &pc{accesUIA: nouvelUIA(), cible: nouvelleCible()}
+	return &pc{accesUIA: nouvelUIA(), cible: nouvelleCible(), relais: relais{installe: estInstalle()}}
 }
 
 // ------------------------------------------------------------------ écrans
@@ -167,6 +168,9 @@ func envoyerClavier(l []entreeClavier) {
 }
 
 func (p *pc) PlacerSouris(x, y int) {
+	if p.confier("Placer", Point{x, y}) {
+		return
+	}
 	m := func(i uintptr) int { r, _, _ := pGetSystemMetrics.Call(i); return int(int32(r)) }
 	x0, y0, l, h := m(76), m(77), m(78), m(79)
 	if l < 2 || h < 2 {
@@ -178,18 +182,29 @@ func (p *pc) PlacerSouris(x, y int) {
 
 func (p *pc) PositionSouris() (int, int) {
 	var pt struct{ X, Y int32 }
-	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
+	if r, _, _ := pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt))); r == 0 {
+		var q Point
+		if p.relais.appel("Position", true, &q) == nil {
+			return q.X, q.Y
+		}
+	}
 	return int(pt.X), int(pt.Y)
 }
 
 // BougerSouris ajoute nous-mêmes le déplacement : le mouvement relatif de Windows passerait par
 // l'accélération réglée pour la souris, en plus de celle du pavé tactile.
 func (p *pc) BougerSouris(dx, dy int) {
+	if p.confier("Bouger", Point{dx, dy}) {
+		return
+	}
 	x, y := p.PositionSouris()
 	p.PlacerSouris(x+dx, y+dy)
 }
 
 func (p *pc) BoutonSouris(b string, appui bool) {
+	if p.confier("Bouton", AppuiSouris{b, appui}) {
+		return
+	}
 	d := map[string][2]uint32{"gauche": {0x2, 0x4}, "droit": {0x8, 0x10}, "milieu": {0x20, 0x40}}[b]
 	if appui {
 		envoyerSouris(entreeSouris{Drap: d[0]})
@@ -199,6 +214,9 @@ func (p *pc) BoutonSouris(b string, appui bool) {
 }
 
 func (p *pc) Molette(dx, dy int) {
+	if p.confier("Molette", Point{dx, dy}) {
+		return
+	}
 	if dy != 0 {
 		envoyerSouris(entreeSouris{Donnee: uint32(int32(dy)), Drap: 0x800})
 	}
@@ -208,6 +226,9 @@ func (p *pc) Molette(dx, dy int) {
 }
 
 func (p *pc) Texte(s string) {
+	if p.confier("Texte", s) {
+		return
+	}
 	var l []entreeClavier
 	for _, r := range s {
 		if r == '\n' || r == '\r' {
@@ -237,6 +258,10 @@ func frappe(vk uint16, relache bool) entreeClavier {
 }
 
 func (p *pc) Touches(noms []string, fois int) error {
+	var rien bool
+	if err := p.relais.appel("Touches", FrappeTouches{noms, fois}, &rien); err != errSansAssistant {
+		return err
+	}
 	var vks []uint16
 	for _, n := range noms {
 		vk, ok := codesTouches[strings.ToLower(n)]
@@ -696,6 +721,9 @@ func remplacerAncien() {
 
 // suivreDemarrage : si « Lancer avec Windows » était coché pour une version rangée ailleurs, vise celle-ci.
 func (p *pc) suivreDemarrage() {
+	if serviceAilleurs() {
+		return // c'est la version installée qui démarre avec Windows
+	}
 	k, err := registry.OpenKey(registry.CURRENT_USER, cleDemarrage, registry.QUERY_VALUE)
 	if err != nil {
 		return

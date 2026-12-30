@@ -57,7 +57,7 @@ func (r *Reglages) routes() http.Handler {
 		code := r.s.code
 		r.s.mu.Unlock()
 		repondre(w, msg{"compilation": compilation, "nom": nomPC(), "boutons": c.Boutons, "garder": c.Garder, "code": code, "ecrans": r.s.sys.Ecrans(),
-			"ecran": r.s.ecranChoisi().ID, "telephones": r.s.nbTelephones(), "demarrage": r.s.sys.AuDemarrage(),
+			"ecran": r.s.ecranChoisi().ID, "telephones": r.s.nbTelephones(), "demarrage": r.s.sys.AuDemarrage(), "protection": r.s.sys.Protection(),
 			"adresses": adressesLocales()})
 	})
 	mux.HandleFunc("GET /api/qr.png", func(w http.ResponseWriter, _ *http.Request) {
@@ -163,6 +163,23 @@ func (r *Reglages) routes() http.Handler {
 			return
 		}
 		r.s.direATous(r.s.infos())
+		repondre(w, msg{})
+	})
+	mux.HandleFunc("POST /api/protection", func(w http.ResponseWriter, q *http.Request) {
+		var d struct {
+			Active bool `json:"active"`
+		}
+		if !lireJSON(w, q, &d) {
+			return
+		}
+		agir := r.s.sys.RetirerProtection
+		if d.Active {
+			agir = r.s.sys.InstallerProtection
+		}
+		if err := agir(); err != nil {
+			echec(w, err)
+			return
+		}
 		repondre(w, msg{})
 	})
 	mux.HandleFunc("POST /api/nouvelle-cle", func(w http.ResponseWriter, _ *http.Request) {

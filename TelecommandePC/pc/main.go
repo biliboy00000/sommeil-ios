@@ -23,7 +23,18 @@ import (
 func main() {
 	discret := flag.Bool("demarrage", false, "lancé avec Windows : n'ouvre pas la fenêtre")
 	console := flag.Bool("console", false, "journal dans la console, sans icône près de l'horloge (tests)")
+	remplace := flag.Bool("remplace", false, "prend la place du programme déjà lancé")
+	role := map[string]*bool{}
+	for _, r := range []string{"service", "assistant", "installer", "desinstaller"} {
+		role[r] = flag.Bool(r, false, "usage interne, voir assistant_windows.go")
+	}
+	parent := flag.Int("parent", 0, "usage interne")
 	flag.Parse()
+	for r, oui := range role {
+		if *oui && modeSpecial(r, *parent) {
+			return
+		}
+	}
 
 	mag, err := ouvrirMagasin(dossierDonnees())
 	if err != nil {
@@ -38,19 +49,28 @@ func main() {
 	page := fmt.Sprintf("http://127.0.0.1:%d/?j=%s", c.PortReglage, c.JetonLocal)
 	sys := nouveauSysteme()
 
-	// Déjà lancé ? On montre simplement sa fenêtre.
+	// Déjà lancé ? On montre simplement sa fenêtre. Ancienne version ? On prend sa place.
 	local, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", c.PortReglage))
 	if err != nil {
-		if n, oui := dejaLance(page); oui && n >= compilation {
+		if n, oui := dejaLance(page); oui && n >= compilation && !*remplace {
 			sys.OuvrirReglages(page)
 			return
 		} else if oui {
+			if !*console && passerParInstallation() {
+				return
+			}
 			remplacerAncien() // mise à jour : l'ancienne version laisse la place
 			for i := 0; i < 20 && err != nil; i++ {
 				time.Sleep(200 * time.Millisecond)
 				local, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", c.PortReglage))
 			}
 		}
+	} else if !*console && serviceAilleurs() {
+		local.Close()
+		if passerParInstallation() {
+			return
+		}
+		local, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", c.PortReglage))
 	}
 	if err != nil {
 		fatal(fmt.Sprintf("Le port %d est utilisé par un autre programme.", c.PortReglage))
