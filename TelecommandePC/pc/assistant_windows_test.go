@@ -148,7 +148,7 @@ Start-Process cmd.exe -ArgumentList '/c echo oui> "`+preuve+`"' -Verb RunAs`), 0
 	creer := exec.Command("powershell", "-NoProfile", "-Command", `$ErrorActionPreference='Stop'; $m = ConvertTo-SecureString $env:MDP -AsPlainText -Force
 New-LocalUser essai -Password $m | Out-Null; Add-LocalGroupMember -SID S-1-5-32-544 -Member essai
 Start-Process powershell.exe -WorkingDirectory $env:PUBLIC -Credential (New-Object PSCredential "$env:COMPUTERNAME\essai", $m) -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "`+script+`"'`)
-	creer.Env = append(os.Environ(), "MDP="+mdp)
+	creer.Env = append(os.Environ(), "MDP="+mdp, "PSModulePath="+filepath.Join(os.Getenv("WINDIR"), `System32\WindowsPowerShell\v1.0\Modules`))
 	if b, err := creer.CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, b)
 	}
