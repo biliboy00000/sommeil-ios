@@ -184,9 +184,9 @@ Start-Process powershell.exe -WorkingDirectory $env:PUBLIC -Credential (New-Obje
 	if !protege {
 		t.Fatal("la demande de Windows ne s'est pas affichée")
 	}
-	// « Oui » est en bas à gauche de la fenêtre, au centre de l'écran : on touche en descendant.
+	// « Oui » est en bas à gauche de la fenêtre centrée ; plus haut, on ouvrirait « Afficher plus de détails ».
 	ok := false
-	for y := e.H / 2; y < e.H-60 && !ok; y += 16 {
+	for y := e.H * 68 / 100; y < e.H-60 && !ok; y += 16 {
 		envoyer(msg{"t": "clic", "b": "gauche", "x": float64(e.L/2-110) / float64(e.L), "y": float64(y) / float64(e.H)})
 		time.Sleep(350 * time.Millisecond)
 		_, err := os.Stat(preuve)
